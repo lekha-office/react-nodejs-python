@@ -4,10 +4,12 @@ import { html } from '../html.js';
 import { useStore } from '../store.js';
 import { pwaService } from '../services/pwa.js';
 import { Icon } from './Icon.js';
+import { Button } from './ui/Button.js';
+import { Dialog } from './ui/Dialog.js';
 
 /**
  * In-app PWA install trigger handling Chromium `beforeinstallprompt`
- * and iOS Safari manual Add-to-Home-Screen instructions.
+ * and iOS Safari manual Add-to-Home-Screen instructions via Dialog primitive.
  */
 export function PWAInstallButton() {
   const pwa = useStore(pwaService);
@@ -19,55 +21,43 @@ export function PWAInstallButton() {
 
   if (pwa.installAvailable) {
     return html`
-      <button
-        type="button"
-        className="btn"
+      <${Button}
+        variant="outline"
+        size="sm"
         onClick=${() => void pwaService.promptInstall()}
         data-testid="pwa-install-btn"
       >
-        <${Icon} name="download" size=${15} />
+        <${Icon} name="download" size=${14} />
         <span>Install App</span>
-      </button>
+      </${Button}>
     `;
   }
 
   if (pwa.isIOS) {
     return html`
-      <button
-        type="button"
-        className="btn"
+      <${Button}
+        variant="outline"
+        size="sm"
         onClick=${() => setShowIOSGuide(true)}
         data-testid="pwa-ios-install-btn"
       >
-        <${Icon} name="download" size=${15} />
+        <${Icon} name="download" size=${14} />
         <span>Install</span>
-      </button>
-      ${showIOSGuide &&
-      html`
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="ios-install-title"
-        >
-          <div className="surface-card w-full max-w-sm p-6">
-            <h2 id="ios-install-title" className="text-lg font-semibold mb-2">
-              Install on iPhone or iPad
-            </h2>
-            <ol className="space-y-2 text-sm text-[var(--text-muted)] list-decimal pl-5 mb-5">
-              <li>Tap the <strong>Share</strong> button in the Safari toolbar.</li>
-              <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
-            </ol>
-            <button
-              type="button"
-              className="btn btn-primary w-full"
-              onClick=${() => setShowIOSGuide(false)}
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      `}
+      </${Button}>
+      <${Dialog}
+        open=${showIOSGuide}
+        onClose=${() => setShowIOSGuide(false)}
+        title="Install on iPhone or iPad"
+        description="Add this app to your Home Screen for full offline access."
+      >
+        <ol className="space-y-2.5 text-sm text-[var(--text-secondary)] list-decimal pl-5 mb-6">
+          <li>Tap the <strong className="text-[var(--text-primary)]">Share</strong> button in the Safari toolbar.</li>
+          <li>Scroll down and tap <strong className="text-[var(--text-primary)]">Add to Home Screen</strong>.</li>
+        </ol>
+        <${Button} variant="primary" className="w-full" onClick=${() => setShowIOSGuide(false)}>
+          Done
+        </${Button}>
+      </${Dialog}>
     `;
   }
 

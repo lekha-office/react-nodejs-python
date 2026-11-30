@@ -250,6 +250,52 @@ export class NotesCtrl {
     }
   }
 
+  /**
+   * Updates an existing note's title and content offline-first and queues a sync mutation.
+   * @param {string} id
+   * @param {string} title
+   * @param {string} content
+   */
+  async updateNote(id, title, content) {
+    const target = this._snapshot.notes.find((n) => n.id === id);
+    if (!target) return;
+
+    const trimmedTitle = sanitizeText(title, 120);
+    if (!trimmedTitle) return;
+
+    const now = new Date().toISOString();
+    /** @type {NoteItem} */
+    const updated = {
+      ...target,
+      title: trimmedTitle,
+      content: sanitizeText(content, 4000),
+      updatedAt: now,
+      pendingSync: true,
+    };
+
+    this._setState({
+      notes: this._snapshot.notes.map((n) => (n.id === id ? updated : n)),
+    });
+    await clientDb.notes.put(updated).catch(() => {});
+
+    await this.enqueueMutation({
+      mutationId: crypto.randomUUID(),
+      type: 'upsert_note',
+      entityId: id,
+      payload: {
+        title: updated.title,
+        content: updated.content,
+        completed: updated.completed,
+        updatedAt: now,
+      },
+      timestamp: now,
+    });
+
+    if (pwaService.isOnline && authCtrl.isAuthenticated) {
+      await this.flushSyncQueue();
+    }
+  }
+
   /** @param {string} id */
   async deleteNote(id) {
     const now = new Date().toISOString();

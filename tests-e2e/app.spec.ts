@@ -22,20 +22,29 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('React PWA Boilerplate');
     await expect(page.getByTestId('network-status')).toContainText('Online');
 
-    // Client-side navigation to PWA Lab
-    await page.getByRole('link', { name: 'PWA Lab' }).first().click();
+    // Command Palette opens, filters, and navigates cleanly
+    await page.getByTestId('command-palette-trigger').click();
+    await expect(page.getByTestId('command-palette')).toBeVisible();
+    await page.getByTestId('command-palette-input').fill('Diagnostics');
+    await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'PWA & Offline Diagnostics Lab'
     );
 
-    // Client-side navigation to Settings and theme switching
+    // Switch diagnostics tabs cleanly
+    await page.getByRole('tab', { name: 'Health Probe' }).click();
+    await expect(page.getByText('Server Health Probe')).toBeVisible();
+
+    // Client-side navigation to Settings and theme switching (cards + switch)
     await page.getByRole('link', { name: 'Settings' }).first().click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Settings');
     await page.getByTestId('theme-dark-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(page.getByTestId('theme-switch')).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('theme-light-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.getByTestId('theme-switch')).toHaveAttribute('aria-checked', 'false');
 
     // Client-side navigation to Offline Notes demo
     await page.getByRole('link', { name: 'Offline Notes' }).first().click();
@@ -54,6 +63,17 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
 
     await expect(page.getByText('Created While Offline')).toBeVisible();
     await expect(page.getByTestId('pending-sync-badge')).toContainText('1 pending sync');
+
+    // Edit note via accessible Dialog primitive
+    await page.getByRole('button', { name: 'Edit note' }).first().click();
+    await page.locator('#edit-note-title').fill('Edited While Offline');
+    await page.getByRole('button', { name: 'Save Changes' }).click();
+    await expect(page.getByText('Edited While Offline')).toBeVisible();
+
+    // Filter notes with SegmentedTabs
+    await page.getByRole('tab', { name: /Pending/ }).click();
+    await expect(page.getByText('Edited While Offline')).toBeVisible();
+    await page.getByRole('tab', { name: /All/ }).click();
 
     // Restore online
     await context.setOffline(false);
