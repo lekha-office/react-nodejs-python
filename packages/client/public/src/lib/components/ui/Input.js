@@ -2,8 +2,9 @@
 import { html } from '../../html.js';
 
 /**
- * Touch-first recessed etched-glass Input, Textarea, and Label primitives.
- * Uses 16px (`text-base`) font size and >= 48px height to prevent iOS Safari zoom-on-focus.
+ * Touch-first 3D Liquid Glass recessed Input, Textarea, and Label primitives.
+ * Uses 16px (`text-base`) font size and >= 48px height to prevent iOS Safari zoom-on-focus
+ * and ensure comfortable finger tapping.
  */
 const BASE_FIELD =
   'glass-input w-full rounded-2xl px-4 py-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-50 disabled:cursor-not-allowed';

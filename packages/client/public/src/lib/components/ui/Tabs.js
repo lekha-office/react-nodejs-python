@@ -10,8 +10,8 @@ import { html } from '../../html.js';
  */
 
 /**
- * Recessed 3D Liquid Glass Segmented Control with sculpted optical active lens
- * and >= 44px horizontally swipeable touch hitboxes.
+ * Touch-first horizontally swipeable 3D Liquid Glass Segmented Control
+ * with recessed glass track, elevated active glass plate, and >= 44px tab hitboxes.
  * @param {{
  *   options: TabOption[];
  *   value: string;
@@ -36,10 +36,10 @@ export function SegmentedTabs({ options, value, onChange, ariaLabel = 'View tabs
             role="tab"
             aria-selected=${active}
             onClick=${() => onChange(opt.value)}
-            className=${`flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 snap-start cursor-pointer transition-[background-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] ${
+            className=${`flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 snap-start cursor-pointer transition-[background-color,color,box-shadow,transform] duration-180 active:scale-[0.97] ${
               active
-                ? 'glass-lens text-[var(--text-primary)]'
-                : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                ? 'glass-segment-active'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             <span>${opt.label}</span>

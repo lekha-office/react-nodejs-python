@@ -2,8 +2,8 @@
 import { html } from '../../html.js';
 
 /**
- * Tactile 3D Liquid Glass Switch wrapped in a >= 44px thumb-friendly tap target
- * with a glossy sculpted thumb sphere and spring translation.
+ * Tactile 3D Liquid Glass Switch toggle wrapped in a >= 44px thumb-friendly tap target
+ * with glossy specular knob and spring motion.
  * @param {{
  *   checked: boolean;
  *   onCheckedChange: (checked: boolean) => void;
@@ -35,14 +35,14 @@ export function Switch({
     >
       <span
         aria-hidden="true"
-        className=${`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border transition-[background-color,border-color,box-shadow] duration-200 ${
+        className=${`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border transition-colors duration-200 shadow-inner ${
           checked
-            ? 'bg-[var(--color-primary)] border-[var(--color-primary)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]'
-            : 'glass-track'
+            ? 'bg-[var(--color-primary)] border-[var(--color-primary)]/40'
+            : 'bg-[var(--bg-well)] border-[var(--border-strong)]'
         }`}
       >
         <span
-          className=${`glass-switch-thumb pointer-events-none block h-6 w-6 rounded-full transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className=${`spring-thumb pointer-events-none block h-6 w-6 rounded-full bg-white shadow-[0_3px_8px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] ${
             checked ? 'translate-x-7' : 'translate-x-1'
           }`}
         ></span>

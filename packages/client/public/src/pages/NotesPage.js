@@ -106,7 +106,7 @@ export function NotesPage() {
   return html`
     <div className="space-y-5">
       <!-- Touch Page Header -->
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-hairline)]">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             Offline-First Notes
@@ -232,7 +232,7 @@ export function NotesPage() {
 
         <!-- Touch Filterable Notes List -->
         <${Card} className="lg:col-span-8">
-          <div className="p-4 border-b border-[var(--border-subtle)] space-y-3">
+          <div className="p-4 border-b border-[var(--border-hairline)] space-y-3">
             <${SegmentedTabs}
               value=${filterTab}
               onChange=${setFilterTab}
@@ -261,7 +261,7 @@ export function NotesPage() {
             </div>
           </div>
 
-          <div className="divide-y divide-[var(--border-subtle)]" aria-label="Notes">
+          <div className="divide-y divide-[var(--border-hairline)]" aria-label="Notes">
             ${notesState.loading && notesState.notes.length === 0
               ? html`
                   <div className="p-5 space-y-4">

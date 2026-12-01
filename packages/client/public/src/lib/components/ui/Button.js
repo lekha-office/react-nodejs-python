@@ -7,13 +7,12 @@ import { html } from '../../html.js';
  */
 
 const VARIANT_CLASSES = {
-  primary: 'glass-btn-primary hover:brightness-105 active:brightness-95',
+  primary: 'glass-btn-primary',
   secondary: 'glass-btn-secondary hover:bg-[var(--bg-hover)]',
-  outline: 'glass-btn-outline hover:bg-[var(--bg-surface)]',
+  outline: 'glass-btn-outline hover:bg-[var(--bg-surface-strong)]',
   ghost:
-    'bg-transparent text-[var(--text-secondary)] border-transparent active:bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
-  destructive:
-    'glass-btn-destructive active:bg-[var(--color-danger)] active:text-white hover:bg-[var(--color-danger)] hover:text-white',
+    'bg-transparent text-[var(--text-secondary)] border-transparent active:bg-[var(--bg-hover)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+  destructive: 'glass-btn-destructive',
 };
 
 /**
@@ -26,7 +25,8 @@ const SIZE_CLASSES = {
 };
 
 /**
- * Sculpted 3D Liquid Glass Button primitive enforcing >= 44x44px hitboxes and spring tap feedback.
+ * Touch-optimized 3D Liquid Glass Button primitive enforcing >= 44x44px hitboxes
+ * and smooth GPU-composited tactile depth response.
  * @param {{
  *   variant?: ButtonVariant;
  *   size?: ButtonSize;
@@ -53,11 +53,9 @@ export function Button({
   children,
 }) {
   const classes = [
-    'inline-flex items-center justify-center gap-2 border font-semibold leading-none',
+    'glass-btn inline-flex items-center justify-center gap-2 border font-semibold leading-none',
     'whitespace-nowrap shrink-0 select-none cursor-pointer touch-manipulation',
-    'transition-[transform,background-color,border-color,color,box-shadow,filter] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
-    'hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.96]',
-    'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100',
+    'disabled:opacity-50 disabled:cursor-not-allowed',
     VARIANT_CLASSES[variant] || VARIANT_CLASSES.outline,
     SIZE_CLASSES[size] || SIZE_CLASSES.md,
     className,

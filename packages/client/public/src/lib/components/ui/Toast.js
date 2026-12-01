@@ -31,7 +31,7 @@ export function Toaster() {
 
   return html`
     <div
-      className="fixed bottom-[76px] left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-40 flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
+      className="fixed bottom-[76px] left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-40 flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
       aria-live="polite"
     >
       ${errors.map(
@@ -49,7 +49,7 @@ export function Toaster() {
               type="button"
               onClick=${() => errorCtrl.dismiss(err.id)}
               aria-label="Dismiss error"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-muted)] active:scale-[0.94] active:bg-[var(--bg-subtle)] cursor-pointer shrink-0 transition-transform"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-muted)] active:scale-[0.94] active:bg-[var(--bg-hover)] cursor-pointer shrink-0 transition-[background-color,transform] duration-150"
             >
               <${Icon} name="x" size=${16} />
             </button>
@@ -75,7 +75,7 @@ export function Toaster() {
               type="button"
               onClick=${() => toastCtrl.dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-muted)] active:scale-[0.94] active:bg-[var(--bg-subtle)] cursor-pointer shrink-0 transition-transform"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-muted)] active:scale-[0.94] active:bg-[var(--bg-hover)] cursor-pointer shrink-0 transition-[background-color,transform] duration-150"
             >
               <${Icon} name="x" size=${16} />
             </button>

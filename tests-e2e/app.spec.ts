@@ -22,13 +22,6 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('React PWA Boilerplate');
     await expect(page.getByTestId('network-status')).toContainText('Online');
     await expect(page.getByTestId('bottom-tab-bar')).toBeVisible();
-    await expect(page.locator('.liquid-backdrop')).toBeVisible();
-
-    const glassBlur = await page
-      .locator('.surface-card')
-      .first()
-      .evaluate((el) => getComputedStyle(el).backdropFilter || '');
-    expect(glassBlur).toContain('blur');
 
     // Quick Actions BottomSheet opens and navigates cleanly
     await page.getByTestId('quick-actions-btn').click();

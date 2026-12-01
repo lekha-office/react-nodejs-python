@@ -61,7 +61,7 @@ export function SettingsPage() {
 
   return html`
     <div className="space-y-5 max-w-3xl mx-auto">
-      <div className="pb-4 border-b border-[var(--border-subtle)]">
+      <div className="pb-4 border-b border-[var(--border-color)]">
         <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
           Settings
         </h1>
@@ -70,21 +70,21 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <!-- Appearance: Large Tactile Switch + 3D Liquid Glass Theme Cards -->
+      <!-- Appearance: Large Tactile Switch + Touch Visual Theme Cards -->
       <${Card}>
         <${CardHeader}>
           <${CardTitle}>Appearance</${CardTitle}>
           <${CardDescription}>
-            Synchronizes 3D Liquid Glass tokens with Tailwind dark utilities across the app.
+            Synchronizes semantic CSS tokens with Tailwind dark utilities across the app.
           </${CardDescription}>
         </${CardHeader}>
 
-        <div className="border-b border-[var(--border-subtle)]">
+        <div className="border-b border-[var(--border-hairline)]">
           <${TouchRow}
             icon=${theme === 'dark' ? 'moon' : 'sun'}
             iconTone="primary"
             title="Dark Mode"
-            subtitle=${theme === 'dark' ? 'Obsidian Liquid Glass palette' : 'Glacier Liquid Glass palette'}
+            subtitle=${theme === 'dark' ? 'Using obsidian liquid glass' : 'Using daylight liquid glass'}
             trailing=${html`
               <${Switch}
                 checked=${theme === 'dark'}
@@ -108,24 +108,21 @@ export function SettingsPage() {
                 toastCtrl.info('Light mode enabled');
               }}
               data-testid="theme-light-btn"
-              className=${`glass-interactive text-left rounded-2xl border-2 p-4 cursor-pointer transition-[border-color,background-color,transform] ${
+              className=${`glass-btn text-left rounded-2xl border-2 p-4 cursor-pointer ${
                 theme === 'light'
-                  ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/45 shadow-[var(--shadow-sm)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--glass-well-bg)] hover:border-[var(--border-strong)]'
+                  ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]'
               }`}
             >
-              <!-- Mini Light Liquid Glass Schematic -->
-              <div
-                className="rounded-xl border border-white/80 bg-gradient-to-br from-sky-100 via-slate-100 to-teal-100 p-3 mb-3 space-y-2 shadow-inner"
-                aria-hidden="true"
-              >
+              <!-- Mini Daylight Liquid Glass Schematic -->
+              <div className="rounded-xl border border-white/80 bg-gradient-to-br from-sky-100 via-slate-100 to-indigo-100 p-3 mb-3 space-y-2 shadow-inner" aria-hidden="true">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-2 rounded-full bg-slate-900"></div>
-                  <div className="w-12 h-2 rounded-full bg-sky-500/40"></div>
+                  <div className="w-12 h-2 rounded-full bg-slate-400/60"></div>
                 </div>
-                <div className="rounded-lg border border-white/90 bg-white/75 backdrop-blur-sm p-2 space-y-1.5 shadow-sm">
+                <div className="rounded-xl border border-white/90 bg-white/75 backdrop-blur-sm p-2 space-y-1.5 shadow-sm">
                   <div className="w-2/3 h-2 rounded-full bg-slate-800"></div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-300/80"></div>
+                  <div className="w-full h-1.5 rounded-full bg-slate-300"></div>
                 </div>
               </div>
               <div className="flex items-center justify-between min-h-[24px]">
@@ -145,24 +142,21 @@ export function SettingsPage() {
                 toastCtrl.info('Dark mode enabled');
               }}
               data-testid="theme-dark-btn"
-              className=${`glass-interactive text-left rounded-2xl border-2 p-4 cursor-pointer transition-[border-color,background-color,transform] ${
+              className=${`glass-btn text-left rounded-2xl border-2 p-4 cursor-pointer ${
                 theme === 'dark'
-                  ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/45 shadow-[var(--shadow-sm)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--glass-well-bg)] hover:border-[var(--border-strong)]'
+                  ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]'
               }`}
             >
-              <!-- Mini Dark Liquid Glass Schematic -->
-              <div
-                className="rounded-xl border border-white/15 bg-gradient-to-br from-slate-950 via-sky-950 to-indigo-950 p-3 mb-3 space-y-2 shadow-inner"
-                aria-hidden="true"
-              >
+              <!-- Mini Obsidian Liquid Glass Schematic -->
+              <div className="rounded-xl border border-white/15 bg-gradient-to-br from-slate-950 via-sky-950/70 to-indigo-950 p-3 mb-3 space-y-2 shadow-inner" aria-hidden="true">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-2 rounded-full bg-slate-100"></div>
-                  <div className="w-12 h-2 rounded-full bg-sky-400/50"></div>
+                  <div className="w-12 h-2 rounded-full bg-slate-600"></div>
                 </div>
-                <div className="rounded-lg border border-white/15 bg-slate-900/70 backdrop-blur-sm p-2 space-y-1.5 shadow-sm">
-                  <div className="w-2/3 h-2 rounded-full bg-slate-100"></div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-600/80"></div>
+                <div className="rounded-xl border border-white/15 bg-slate-900/75 backdrop-blur-sm p-2 space-y-1.5 shadow-sm">
+                  <div className="w-2/3 h-2 rounded-full bg-slate-200"></div>
+                  <div className="w-full h-1.5 rounded-full bg-slate-700"></div>
                 </div>
               </div>
               <div className="flex items-center justify-between min-h-[24px]">
@@ -186,7 +180,7 @@ export function SettingsPage() {
             Export your IndexedDB notes or clear local browser tables.
           </${CardDescription}>
         </${CardHeader}>
-        <div className="divide-y divide-[var(--border-subtle)]">
+        <div className="divide-y divide-[var(--border-hairline)]">
           <${TouchRow}
             icon="download"
             iconTone="primary"
@@ -206,7 +200,7 @@ export function SettingsPage() {
         </div>
         ${cleared &&
         html`
-          <div className="px-5 py-3 border-t border-[var(--border-subtle)]">
+          <div className="px-5 py-3 border-t border-[var(--border-color)]">
             <p className="text-xs font-semibold text-[var(--color-success)]">
               Local IndexedDB stores cleared.
             </p>

@@ -143,7 +143,7 @@ export function OfflineLabPage() {
   return html`
     <div className="space-y-5">
       <!-- Touch Header -->
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-hairline)]">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             PWA & Offline Diagnostics Lab

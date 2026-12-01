@@ -20,13 +20,13 @@ const TONE_CLASS = {
 };
 
 /**
- * Touchscreen-friendly key-value specification list with >= 48px row height
- * and subtle optical hairline dividers.
+ * Touchscreen-friendly key-value specification list with generous >= 48px row height
+ * and right-aligned tabular figures.
  * @param {{ rows: KeyValueRow[]; ariaLabel?: string }} props
  */
 export function DataTable({ rows, ariaLabel = 'Data list' }) {
   return html`
-    <dl className="divide-y divide-[var(--border-subtle)] text-sm" aria-label=${ariaLabel}>
+    <dl className="divide-y divide-[var(--border-hairline)] text-sm" aria-label=${ariaLabel}>
       ${rows.map(
         (row) => html`
           <div

@@ -52,7 +52,6 @@ const PRECACHE_URLS = [
   '/src/lib/utils/clipboard.js',
   '/src/lib/utils/errorFormatter.js',
   '/src/lib/utils/inertialSwipe.js',
-  '/src/lib/utils/liquidGlass.js',
   '/src/lib/components/Icon.js',
   '/src/lib/components/PWAInstallButton.js',
   '/src/lib/components/OfflineIndicator.js',
