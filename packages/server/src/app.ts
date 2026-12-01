@@ -164,8 +164,13 @@ export function createApp(config: ServerConfig, dbClient: DatabaseClient): Expre
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           } else if (PWA_LIFECYCLE_FILENAMES.has(basename) || basename.endsWith('.webmanifest')) {
             setZeroCacheHeaders(res);
-          } else if (normalized.includes('/src/')) {
-            res.setHeader('Cache-Control', 'no-cache');
+          } else if (
+            normalized.includes('/src/') ||
+            basename.endsWith('.js') ||
+            basename.endsWith('.mjs') ||
+            basename.endsWith('.css')
+          ) {
+            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
           } else {
             res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=86400');
           }

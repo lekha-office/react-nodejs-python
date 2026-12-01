@@ -219,5 +219,14 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
 
     const sharedRes = await request.get('/shared/index.js');
     expect(sharedRes.status()).toBe(200);
+    expect(sharedRes.headers()['cache-control']).toContain('no-cache');
+
+    const cssRes = await request.get('/app.css');
+    expect(cssRes.status()).toBe(200);
+    expect(cssRes.headers()['cache-control']).toContain('no-cache');
+
+    const appJsRes = await request.get('/src/App.js');
+    expect(appJsRes.status()).toBe(200);
+    expect(appJsRes.headers()['cache-control']).toContain('no-cache');
   });
 });

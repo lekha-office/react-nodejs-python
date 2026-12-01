@@ -61,6 +61,7 @@ describe('server API, auth, CSRF, sync, and cache headers', () => {
     const sharedDir = path.join(tempDir, 'shared-dist');
     await fs.promises.mkdir(sharedDir, { recursive: true });
     await fs.promises.writeFile(path.join(clientDir, 'index.html'), '<html><body>SPA</body></html>');
+    await fs.promises.writeFile(path.join(clientDir, 'app.css'), 'body { color: #000; }');
     await fs.promises.writeFile(path.join(clientDir, 'service-worker.js'), '// sw');
     await fs.promises.writeFile(path.join(clientDir, 'manifest.webmanifest'), '{}');
     await fs.promises.writeFile(path.join(clientDir, 'vendor', 'react.js'), 'export default {};');
@@ -189,6 +190,9 @@ describe('server API, auth, CSRF, sync, and cache headers', () => {
 
     const srcRes = await request(app).get('/src/main.js').expect(200);
     expect(srcRes.headers['cache-control']).toContain('no-cache');
+
+    const cssRes = await request(app).get('/app.css').expect(200);
+    expect(cssRes.headers['cache-control']).toContain('no-cache');
 
     const chunkRes = await request(app).get('/_app/immutable/chunk.js').expect(200);
     expect(chunkRes.headers['cache-control']).toContain('immutable');

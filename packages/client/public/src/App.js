@@ -166,12 +166,18 @@ export function App() {
           className="relative z-10 bg-[var(--color-primary-soft)] backdrop-blur-md border-b border-[var(--border-color)] px-4 sm:px-6 py-3"
           role="status"
           data-message-type="notification"
+          data-testid="pwa-update-banner"
         >
           <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-sm">
             <span className="font-semibold text-[var(--text-primary)]">
               A new version of the app is ready.
             </span>
-            <${Button} variant="primary" size="md" onClick=${() => pwaService.applyUpdate()}>
+            <${Button}
+              variant="primary"
+              size="md"
+              data-testid="pwa-apply-update-btn"
+              onClick=${() => pwaService.applyUpdate()}
+            >
               Refresh Now
             </${Button}>
           </div>

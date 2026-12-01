@@ -8,6 +8,7 @@ import {
 import { ThemeCtrl } from '../public/src/lib/controllers/ThemeCtrl.js';
 import { ConfigCtrl, DEFAULT_PUBLIC_CONFIG } from '../public/src/lib/controllers/ConfigCtrl.js';
 import { ToastCtrl } from '../public/src/lib/controllers/ToastCtrl.js';
+import { PwaService } from '../public/src/lib/services/pwa.js';
 
 describe('client authFetch & pub/sub controller stores', () => {
   afterEach(() => {
@@ -67,5 +68,88 @@ describe('client authFetch & pub/sub controller stores', () => {
     ctrl.clear();
     expect(ctrl.getSnapshot()).toHaveLength(0);
     unsub();
+  });
+
+  it('PwaService detects waiting updates, skips first-visit claim reload, and reloads when user applies update', async () => {
+    const swListeners = new Map<string, Set<() => void>>();
+    const regListeners = new Map<string, Set<() => void>>();
+    const postedMessages: unknown[] = [];
+
+    const waitingWorker = {
+      state: 'installed',
+      postMessage: (msg: unknown) => {
+        postedMessages.push(msg);
+        // Simulate SW activating and firing controllerchange
+        for (const fn of swListeners.get('controllerchange') || []) fn();
+      },
+      addEventListener: () => {},
+    };
+
+    const mockReg = {
+      waiting: null as unknown,
+      installing: null as unknown,
+      update: async () => {
+        mockReg.waiting = waitingWorker;
+      },
+      addEventListener: (type: string, fn: () => void) => {
+        if (!regListeners.has(type)) regListeners.set(type, new Set());
+        regListeners.get(type)?.add(fn);
+      },
+      removeEventListener: (type: string, fn: () => void) => {
+        regListeners.get(type)?.delete(fn);
+      },
+    };
+
+    const mockSwContainer = {
+      controller: null as unknown,
+      register: async () => mockReg,
+      addEventListener: (type: string, fn: () => void) => {
+        if (!swListeners.has(type)) swListeners.set(type, new Set());
+        swListeners.get(type)?.add(fn);
+      },
+      removeEventListener: (type: string, fn: () => void) => {
+        swListeners.get(type)?.delete(fn);
+      },
+    };
+
+    const originalNavigator = globalThis.navigator;
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { onLine: true, serviceWorker: mockSwContainer },
+    });
+
+    let reloadCalls = 0;
+    const svc = new PwaService({
+      reloadFn: () => {
+        reloadCalls += 1;
+        return true;
+      },
+    });
+
+    try {
+      await svc.registerServiceWorker();
+      expect(svc.swStatus).toBe('active');
+
+      // Simulate first-visit clients.claim() firing controllerchange -> must NOT reload
+      mockSwContainer.controller = { state: 'activated' };
+      for (const fn of swListeners.get('controllerchange') || []) fn();
+      expect(reloadCalls).toBe(0);
+
+      // Simulate user or periodic check discovering a waiting update
+      const status = await svc.checkForUpdate(true);
+      expect(status).toBe('update_available');
+      expect(svc.updateAvailable).toBe(true);
+
+      // User clicks "Refresh Now" -> sends SKIP_WAITING and reloads cleanly
+      svc.applyUpdate();
+      expect(postedMessages).toEqual([{ type: 'SKIP_WAITING' }]);
+      expect(reloadCalls).toBe(1);
+    } finally {
+      svc.destroy();
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: originalNavigator,
+      });
+    }
   });
 });

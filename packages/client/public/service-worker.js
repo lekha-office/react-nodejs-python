@@ -1,7 +1,7 @@
 // @ts-check
 /// <reference lib="webworker" />
 
-const CACHE_VERSION = 'react-esm-v5';
+const CACHE_VERSION = 'react-esm-v6';
 const STATIC_CACHE = `bp-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `bp-runtime-${CACHE_VERSION}`;
 const CONFIG_CACHE = 'bp-config-v1';
@@ -77,17 +77,20 @@ const PRECACHE_URLS = [
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 
 /**
- * Bounded concurrency runner for precache fetches.
+ * Bounded concurrency runner for precache fetches with iteration guard.
  * @param {string[]} items
  * @param {number} concurrency
  * @param {(item: string) => Promise<void>} worker
  */
 async function runBounded(items, concurrency, worker) {
   let cursor = 0;
+  const maxSteps = items.length;
   const count = Math.max(1, Math.min(concurrency, items.length));
   await Promise.all(
     Array.from({ length: count }, async () => {
-      while (cursor < items.length) {
+      let steps = 0;
+      while (cursor < items.length && steps < maxSteps) {
+        steps += 1;
         const idx = cursor++;
         await worker(items[idx]);
       }
@@ -108,6 +111,27 @@ function isApiOrProbePath(pathname) {
     lower === '/ready' ||
     lower.endsWith('/service-worker.js') ||
     lower.endsWith('/sw.js')
+  );
+}
+
+/**
+ * Editable unhashed zero-build ESM modules and stylesheets must use Network-First
+ * with HTTP ETag revalidation (`cache: 'no-cache'`) so online users always receive
+ * updated files immediately while offline users seamlessly fall back to cached copies.
+ * @param {string} pathname
+ * @returns {boolean}
+ */
+function isAppCodeOrStylePath(pathname) {
+  const lower = pathname.toLowerCase();
+  if (lower.startsWith('/vendor/')) return false;
+  return (
+    lower.startsWith('/src/') ||
+    lower.startsWith('/shared/') ||
+    lower === '/app.css' ||
+    lower === '/manifest.webmanifest' ||
+    lower.endsWith('.js') ||
+    lower.endsWith('.mjs') ||
+    lower.endsWith('.css')
   );
 }
 
@@ -155,21 +179,27 @@ sw.addEventListener('activate', (event) => {
 });
 
 sw.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') {
     void sw.skipWaiting();
+  } else if (event.data.type === 'CLEAR_APP_CACHES') {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    );
   }
 });
 
 /**
- * @param {Request} request
+ * @param {Request | string} request
  * @param {number} [timeoutMs]
+ * @param {RequestCache} [cacheMode]
  * @returns {Promise<Response>}
  */
-async function fetchWithTimeout(request, timeoutMs = 2500) {
+async function fetchWithTimeout(request, timeoutMs = 2500, cacheMode = 'no-cache') {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(request, { signal: controller.signal });
+    return await fetch(request, { signal: controller.signal, cache: cacheMode });
   } finally {
     clearTimeout(timer);
   }
@@ -214,7 +244,7 @@ sw.addEventListener('fetch', (event) => {
       (async () => {
         const cache = await caches.open(CONFIG_CACHE);
         try {
-          const networkRes = await fetchWithTimeout(new Request(req, { cache: 'no-store' }), 2500);
+          const networkRes = await fetchWithTimeout(req, 2500, 'no-store');
           if (networkRes.ok) {
             cache.put(req, networkRes.clone()).catch(() => {});
             return networkRes;
@@ -234,20 +264,24 @@ sw.addEventListener('fetch', (event) => {
     return;
   }
 
-  // SPA Navigation: Network-First with timeout, fallback to precached shell
+  // SPA Navigation: Network-First with no-cache revalidation, update shell cache on success,
+  // and fall back to precached shell when offline.
   if (req.mode === 'navigate') {
     event.respondWith(
       (async () => {
+        const staticCache = await caches.open(STATIC_CACHE);
         try {
-          const networkRes = await fetchWithTimeout(req, 2500);
-          if (networkRes.ok) return networkRes;
+          const networkRes = await fetchWithTimeout(req, 2500, 'no-cache');
+          if (networkRes.ok) {
+            staticCache.put('/index.html', networkRes.clone()).catch(() => {});
+            return networkRes;
+          }
         } catch {
           // Offline or timeout: serve precached SPA shell
         }
-        const cache = await caches.open(STATIC_CACHE);
         return (
-          (await cache.match('/index.html')) ||
-          (await cache.match('/')) ||
+          (await staticCache.match('/index.html')) ||
+          (await staticCache.match('/')) ||
           new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } })
         );
       })()
@@ -255,7 +289,7 @@ sw.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Local vendor ESM files: Cache-First
+  // Local vendor ESM files: Cache-First (immutable dependencies)
   if (url.pathname.startsWith('/vendor/')) {
     event.respondWith(
       (async () => {
@@ -272,14 +306,42 @@ sw.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static ESM modules (/src/*, /shared/*) & assets: Stale-While-Revalidate
+  // Editable app source (/src/*, /shared/*) & stylesheets (/app.css):
+  // Network-First with HTTP revalidation (`cache: 'no-cache'`) so updated files take effect immediately
+  // online, while still serving cached modules seamlessly when offline.
+  if (isAppCodeOrStylePath(url.pathname)) {
+    event.respondWith(
+      (async () => {
+        const runtimeCache = await caches.open(RUNTIME_CACHE);
+        try {
+          const networkRes = await fetchWithTimeout(req, 2500, 'no-cache');
+          if (networkRes.ok) {
+            runtimeCache.put(req, networkRes.clone()).catch(() => {});
+            return networkRes;
+          }
+        } catch {
+          // Offline or network timeout: fall back to cached copy
+        }
+        const staticCache = await caches.open(STATIC_CACHE);
+        return (
+          (await runtimeCache.match(req)) ||
+          (await staticCache.match(req)) ||
+          new Response('', { status: 504 })
+        );
+      })()
+    );
+    return;
+  }
+
+  // Static images/icons: Stale-While-Revalidate
   event.respondWith(
     (async () => {
-      const cache = await caches.open(RUNTIME_CACHE);
-      const cached = (await cache.match(req)) || (await caches.match(req));
+      const runtimeCache = await caches.open(RUNTIME_CACHE);
+      const staticCache = await caches.open(STATIC_CACHE);
+      const cached = (await runtimeCache.match(req)) || (await staticCache.match(req));
       const fetchPromise = fetch(req)
         .then((res) => {
-          if (res.ok) cache.put(req, res.clone()).catch(() => {});
+          if (res.ok) runtimeCache.put(req, res.clone()).catch(() => {});
           return res;
         })
         .catch(() => null);

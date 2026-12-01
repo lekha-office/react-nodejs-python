@@ -200,10 +200,30 @@ export function OfflineLabPage() {
                 Live telemetry from CacheStorage, Dexie IndexedDB, and OPFS
               </${CardDescription}>
             </div>
-            <${Button} variant="outline" size="md" onClick=${() => void inspectStorage()}>
-              <${Icon} name="sync" size=${16} />
-              <span>Refresh Stats</span>
-            </${Button}>
+            <div className="flex flex-wrap items-center gap-2">
+              <${Button}
+                variant="outline"
+                size="md"
+                disabled=${pwa.checkingUpdate}
+                onClick=${async () => {
+                  const res = await pwaService.checkForUpdate(true);
+                  if (res === 'update_available') {
+                    toastCtrl.success('Update available', 'Tap Refresh Now in the top banner to apply.');
+                  } else if (res === 'up_to_date') {
+                    toastCtrl.info('App is up to date');
+                  } else {
+                    toastCtrl.warning('Unable to check for updates while offline');
+                  }
+                }}
+              >
+                <${Icon} name="download" size=${16} />
+                <span>${pwa.checkingUpdate ? 'Checking...' : 'Check Updates'}</span>
+              </${Button}>
+              <${Button} variant="outline" size="md" onClick=${() => void inspectStorage()}>
+                <${Icon} name="sync" size=${16} />
+                <span>Refresh Stats</span>
+              </${Button}>
+            </div>
           </${CardHeader}>
           <${CardContent} className="py-2">
             <div data-message-type="diagnostic">
