@@ -2,12 +2,11 @@
 import { html } from '../../html.js';
 
 /**
- * Touch-first Input, Textarea, and Label primitives.
- * Uses 16px (`text-base`) font size and >= 48px height to prevent iOS Safari zoom-on-focus
- * and ensure comfortable finger tapping.
+ * Touch-first recessed etched-glass Input, Textarea, and Label primitives.
+ * Uses 16px (`text-base`) font size and >= 48px height to prevent iOS Safari zoom-on-focus.
  */
 const BASE_FIELD =
-  'w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:border-[var(--color-primary)] focus:bg-[var(--bg-surface)] disabled:opacity-50 disabled:cursor-not-allowed';
+  'glass-input w-full rounded-2xl px-4 py-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-50 disabled:cursor-not-allowed';
 
 /**
  * @param {{ htmlFor?: string; className?: string; children?: unknown }} props

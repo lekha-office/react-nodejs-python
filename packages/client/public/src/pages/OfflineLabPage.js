@@ -143,7 +143,7 @@ export function OfflineLabPage() {
   return html`
     <div className="space-y-5">
       <!-- Touch Header -->
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-color)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             PWA & Offline Diagnostics Lab
@@ -228,7 +228,7 @@ export function OfflineLabPage() {
             </${Button}>
           </${CardHeader}>
           <${CardContent}>
-            <pre className="p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${healthJson}</pre>
+            <pre className="glass-track p-4 rounded-2xl font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${healthJson}</pre>
           </${CardContent}>
         </${Card}>
       `}
@@ -264,7 +264,7 @@ export function OfflineLabPage() {
               </${Button}>
             </${CardHeader}>
             <${CardContent} className="flex-1">
-              <pre className="p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${JSON.stringify(cfg.config, null, 2)}</pre>
+              <pre className="glass-track p-4 rounded-2xl font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${JSON.stringify(cfg.config, null, 2)}</pre>
             </${CardContent}>
           </${Card}>
         </div>

@@ -4,8 +4,8 @@ import { html } from '../../html.js';
 import { Icon } from '../Icon.js';
 
 /**
- * Touch-native Bottom Sheet / Action Drawer with centered drag handle,
- * swipe-down-to-dismiss gesture support, backdrop scrim, and safe-area padding.
+ * 3D Liquid Glass Bottom Sheet with optical blur, luminous Fresnel rim,
+ * swipe-down-to-dismiss gesture support, and GPU-composited spring entrance.
  * @param {{
  *   open: boolean;
  *   onClose: () => void;
@@ -61,7 +61,7 @@ export function BottomSheet({
 
   return html`
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay-scrim)] backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay-scrim)] backdrop-blur-md animate-fade-in"
       onClick=${(/** @type {MouseEvent} */ e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -71,17 +71,17 @@ export function BottomSheet({
       data-testid=${dataTestId}
     >
       <div
-        className="w-full max-w-xl max-h-[88dvh] flex flex-col rounded-t-3xl border-t border-x border-[var(--border-color)] bg-[var(--bg-surface)] shadow-[var(--shadow-sheet)] pb-safe animate-sheet-up"
+        className="glass-sheet w-full max-w-xl max-h-[88dvh] flex flex-col rounded-t-[28px] pb-safe animate-sheet-up"
         onTouchStart=${handleTouchStart}
         onTouchEnd=${handleTouchEnd}
       >
         <!-- Drag handle affordance -->
         <div className="pt-3 pb-1 flex justify-center shrink-0" aria-hidden="true">
-          <div className="w-10 h-1.5 rounded-full bg-[var(--border-strong)]"></div>
+          <div className="w-11 h-1.5 rounded-full bg-[var(--border-strong)] opacity-75"></div>
         </div>
 
         <!-- Sheet header -->
-        <div className="flex items-start justify-between gap-3 px-5 pt-2 pb-4 border-b border-[var(--border-color)] shrink-0">
+        <div className="flex items-start justify-between gap-3 px-5 pt-2 pb-4 border-b border-[var(--border-subtle)] shrink-0">
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)]">
               ${title}
@@ -93,7 +93,7 @@ export function BottomSheet({
             type="button"
             onClick=${onClose}
             aria-label="Close sheet"
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 -mt-1 rounded-xl text-[var(--text-muted)] active:bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer shrink-0 transition-colors"
+            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 -mt-1 rounded-2xl text-[var(--text-muted)] active:scale-[0.94] active:bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer shrink-0 transition-[background-color,color,transform] duration-150"
           >
             <${Icon} name="x" size=${20} />
           </button>
@@ -107,7 +107,7 @@ export function BottomSheet({
         <!-- Optional pinned thumb-zone footer -->
         ${footer &&
         html`
-          <div className="px-5 py-4 border-t border-[var(--border-color)] bg-[var(--bg-surface)] shrink-0">
+          <div className="px-5 py-4 border-t border-[var(--border-subtle)] shrink-0">
             ${footer}
           </div>
         `}

@@ -1,7 +1,7 @@
 // @ts-check
 /// <reference lib="webworker" />
 
-const CACHE_VERSION = 'react-esm-v3';
+const CACHE_VERSION = 'react-esm-v4';
 const STATIC_CACHE = `bp-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `bp-runtime-${CACHE_VERSION}`;
 const CONFIG_CACHE = 'bp-config-v1';
@@ -52,6 +52,7 @@ const PRECACHE_URLS = [
   '/src/lib/utils/clipboard.js',
   '/src/lib/utils/errorFormatter.js',
   '/src/lib/utils/inertialSwipe.js',
+  '/src/lib/utils/liquidGlass.js',
   '/src/lib/components/Icon.js',
   '/src/lib/components/PWAInstallButton.js',
   '/src/lib/components/OfflineIndicator.js',

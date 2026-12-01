@@ -176,9 +176,9 @@ export function LoginPage() {
         </${Card}>
 
         <!-- Security Info Card -->
-        <${Card} className="order-2 lg:order-1 lg:col-span-5 flex flex-col justify-between bg-[var(--bg-subtle)]/50">
+        <${Card} className="order-2 lg:order-1 lg:col-span-5 flex flex-col justify-between">
           <${CardHeader}>
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[var(--action-primary)] text-[var(--action-primary-contrast)] mb-3">
+            <div className="glass-btn-primary inline-flex items-center justify-center w-11 h-11 rounded-2xl mb-3">
               <${Icon} name="shield" size=${20} />
             </div>
             <${CardTitle}>Secure Offline-First Auth</${CardTitle}>

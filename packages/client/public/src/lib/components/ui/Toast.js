@@ -20,7 +20,7 @@ function getVariantIcon(variant) {
 }
 
 /**
- * Touch-friendly floating Toast stack positioned above the fixed bottom tab bar
+ * Floating 3D Liquid Glass Toast stack positioned above the fixed bottom tab bar
  * with >= 44px dismiss tap targets.
  */
 export function Toaster() {
@@ -31,7 +31,7 @@ export function Toaster() {
 
   return html`
     <div
-      className="fixed bottom-[76px] left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-40 flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
+      className="fixed bottom-[76px] left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-40 flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
       aria-live="polite"
     >
       ${errors.map(
@@ -39,7 +39,7 @@ export function Toaster() {
           <div
             key=${err.id}
             role="alert"
-            className="pointer-events-auto rounded-2xl border border-[var(--color-danger)]/40 bg-[var(--bg-surface)] pl-4 pr-2 py-2 shadow-[var(--shadow-popover)] flex items-center gap-3 animate-toast-in"
+            className="glass-toast pointer-events-auto rounded-2xl border-[var(--color-danger)]/40 pl-4 pr-2 py-2 flex items-center gap-3 animate-toast-in"
           >
             <${Icon} name="alert-circle" size=${18} className="text-[var(--color-danger)] shrink-0" />
             <p className="text-sm font-medium text-[var(--text-primary)] break-words flex-1 min-w-0 py-1">
@@ -49,7 +49,7 @@ export function Toaster() {
               type="button"
               onClick=${() => errorCtrl.dismiss(err.id)}
               aria-label="Dismiss error"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-muted)] active:bg-[var(--bg-subtle)] cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-muted)] active:scale-[0.94] active:bg-[var(--bg-subtle)] cursor-pointer shrink-0 transition-transform"
             >
               <${Icon} name="x" size=${16} />
             </button>
@@ -63,7 +63,7 @@ export function Toaster() {
           <div
             key=${toast.id}
             role="status"
-            className="pointer-events-auto rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] pl-4 pr-2 py-2 shadow-[var(--shadow-popover)] flex items-center gap-3 animate-toast-in"
+            className="glass-toast pointer-events-auto rounded-2xl pl-4 pr-2 py-2 flex items-center gap-3 animate-toast-in"
           >
             <${Icon} name=${meta.name} size=${18} className=${`${meta.color} shrink-0`} />
             <div className="min-w-0 flex-1 py-1">
@@ -75,7 +75,7 @@ export function Toaster() {
               type="button"
               onClick=${() => toastCtrl.dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-muted)] active:bg-[var(--bg-subtle)] cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-muted)] active:scale-[0.94] active:bg-[var(--bg-subtle)] cursor-pointer shrink-0 transition-transform"
             >
               <${Icon} name="x" size=${16} />
             </button>

@@ -36,7 +36,7 @@ export function QuickActionsSheet({ open, onClose }) {
       data-testid="quick-actions-sheet"
     >
       <div className="space-y-4">
-        <div className="surface-card divide-y divide-[var(--border-color)] overflow-hidden">
+        <div className="surface-card divide-y divide-[var(--border-subtle)] overflow-hidden">
           <${TouchRow}
             icon=${theme === 'dark' ? 'moon' : 'sun'}
             iconTone="primary"
@@ -83,7 +83,7 @@ export function QuickActionsSheet({ open, onClose }) {
           />
         </div>
 
-        <div className="surface-card divide-y divide-[var(--border-color)] overflow-hidden">
+        <div className="surface-card divide-y divide-[var(--border-subtle)] overflow-hidden">
           <${TouchRow}
             icon="notes"
             iconTone="primary"

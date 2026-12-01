@@ -94,12 +94,12 @@ export function HomePage() {
         </div>
       </section>
 
-      <!-- Touch Metric Cards with Compact Radial Progress Rings -->
+      <!-- 3D Liquid Glass Metric Cards with Compact Radial Progress Rings -->
       <section
         aria-label="Workspace metrics"
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
       >
-        <div className="surface-card p-4 flex items-center justify-between gap-3">
+        <div className="surface-card glass-interactive stagger-1 p-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-medium text-[var(--text-muted)] truncate">Local Notes</p>
             <p className="mt-1 font-display text-2xl font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
@@ -112,7 +112,7 @@ export function HomePage() {
           <${StatRing} percent=${completionPct} size=${48} tone="primary" label="Notes completed" />
         </div>
 
-        <div className="surface-card p-4 flex items-center justify-between gap-3">
+        <div className="surface-card glass-interactive stagger-2 p-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-medium text-[var(--text-muted)] truncate">Sync Queue</p>
             <p
@@ -136,7 +136,7 @@ export function HomePage() {
           />
         </div>
 
-        <div className="surface-card p-4 flex flex-col justify-between">
+        <div className="surface-card glass-interactive stagger-3 p-4 flex flex-col justify-between">
           <p className="text-xs font-medium text-[var(--text-muted)]">Service Worker</p>
           <p className="mt-1.5 font-mono text-base font-semibold tracking-tight text-[var(--text-primary)] truncate">
             ${pwa.swStatus}
@@ -146,7 +146,7 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="surface-card p-4 flex flex-col justify-between">
+        <div className="surface-card glass-interactive stagger-4 p-4 flex flex-col justify-between">
           <p className="text-xs font-medium text-[var(--text-muted)]">Runtime Build</p>
           <p className="mt-1.5 font-mono text-base font-semibold tracking-tight tabular-nums text-[var(--text-primary)] truncate">
             v${cfg.config.version}
@@ -177,7 +177,7 @@ export function HomePage() {
               </${Link}>
             </${CardHeader}>
 
-            <div className="divide-y divide-[var(--border-color)]">
+            <div className="divide-y divide-[var(--border-subtle)]">
               ${recentNotes.length === 0
                 ? html`
                     <div className="px-5 py-10 text-center space-y-3">
