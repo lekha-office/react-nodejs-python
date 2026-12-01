@@ -2,14 +2,14 @@
   /* Light Theme — High-Speed 9-Patch WebP 3D Liquid Glass Optical System */
   --bg-primary: #eaf1f8;
 
-  /* Pre-baked static WebP atmospheric light field & 9-patch RGBA glass sprites */
-  --glass-canvas-webp: url('/assets/glass/canvas-light.webp');
-  --glass-9p-card: url('/assets/glass/card-light.webp');
-  --glass-9p-chrome-top: url('/assets/glass/chrome-top-light.webp');
-  --glass-9p-chrome-bottom: url('/assets/glass/chrome-bottom-light.webp');
-  --glass-9p-sheet: url('/assets/glass/sheet-light.webp');
-  --glass-9p-control: url('/assets/glass/control-light.webp');
-  --glass-9p-well: url('/assets/glass/well-light.webp');
+  /* Pre-baked HiDPI dithered lossless WebP atmospheric light field & @3x 9-patch RGBA glass sprites */
+  --glass-canvas-webp: url('/assets/glass/canvas-light.webp?v=2');
+  --glass-9p-card: url('/assets/glass/card-light.webp?v=2');
+  --glass-9p-chrome-top: url('/assets/glass/chrome-top-light.webp?v=2');
+  --glass-9p-chrome-bottom: url('/assets/glass/chrome-bottom-light.webp?v=2');
+  --glass-9p-sheet: url('/assets/glass/sheet-light.webp?v=2');
+  --glass-9p-control: url('/assets/glass/control-light.webp?v=2');
+  --glass-9p-well: url('/assets/glass/well-light.webp?v=2');
 
   /* Semantic surface & subtle fallback tokens (clipped cleanly by border-radius) */
   --bg-surface: rgba(255, 255, 255, 0.72);
@@ -77,13 +77,13 @@
   /* Dark Theme — Deep Obsidian 9-Patch WebP 3D Liquid Glass Optical System */
   --bg-primary: #060a14;
 
-  --glass-canvas-webp: url('/assets/glass/canvas-dark.webp');
-  --glass-9p-card: url('/assets/glass/card-dark.webp');
-  --glass-9p-chrome-top: url('/assets/glass/chrome-top-dark.webp');
-  --glass-9p-chrome-bottom: url('/assets/glass/chrome-bottom-dark.webp');
-  --glass-9p-sheet: url('/assets/glass/sheet-dark.webp');
-  --glass-9p-control: url('/assets/glass/control-dark.webp');
-  --glass-9p-well: url('/assets/glass/well-dark.webp');
+  --glass-canvas-webp: url('/assets/glass/canvas-dark.webp?v=2');
+  --glass-9p-card: url('/assets/glass/card-dark.webp?v=2');
+  --glass-9p-chrome-top: url('/assets/glass/chrome-top-dark.webp?v=2');
+  --glass-9p-chrome-bottom: url('/assets/glass/chrome-bottom-dark.webp?v=2');
+  --glass-9p-sheet: url('/assets/glass/sheet-dark.webp?v=2');
+  --glass-9p-control: url('/assets/glass/control-dark.webp?v=2');
+  --glass-9p-well: url('/assets/glass/well-dark.webp?v=2');
 
   --bg-surface: rgba(17, 25, 42, 0.72);
   --bg-surface-strong: rgba(20, 29, 48, 0.88);
@@ -254,7 +254,7 @@ pre,
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   border-image-source: var(--glass-9p-card);
-  border-image-slice: 48 fill;
+  border-image-slice: 72 fill;
   border-image-width: 24px;
   border-image-repeat: stretch;
   box-shadow: var(--shadow-glass-lite);
@@ -278,7 +278,7 @@ pre,
   background-color: var(--bg-chrome-fallback);
   border: 0 solid transparent;
   border-image-source: var(--glass-9p-chrome-top);
-  border-image-slice: 16 fill;
+  border-image-slice: 24 fill;
   border-image-width: 8px;
   border-image-repeat: stretch;
   box-shadow: var(--shadow-chrome-top);
@@ -289,7 +289,7 @@ pre,
   background-color: var(--bg-chrome-fallback);
   border: 0 solid transparent;
   border-image-source: var(--glass-9p-chrome-bottom);
-  border-image-slice: 16 fill;
+  border-image-slice: 24 fill;
   border-image-width: 8px;
   border-image-repeat: stretch;
   box-shadow: var(--shadow-chrome-bottom);
@@ -308,7 +308,7 @@ pre,
   border: 1px solid transparent;
   border-bottom-width: 0;
   border-image-source: var(--glass-9p-sheet);
-  border-image-slice: 64 64 24 64 fill;
+  border-image-slice: 96 96 36 96 fill;
   border-image-width: 32px 32px 12px 32px;
   border-image-repeat: stretch;
   box-shadow: var(--shadow-sheet-lite);
@@ -356,7 +356,7 @@ pre,
   color: var(--text-primary);
   border-color: transparent;
   border-image-source: var(--glass-9p-control);
-  border-image-slice: 36 fill;
+  border-image-slice: 54 fill;
   border-image-width: 18px;
   border-image-repeat: stretch;
   box-shadow: var(--shadow-sm);
@@ -388,7 +388,7 @@ pre,
   background-color: var(--bg-well-fallback);
   border: 1px solid transparent;
   border-image-source: var(--glass-9p-well);
-  border-image-slice: 36 fill;
+  border-image-slice: 54 fill;
   border-image-width: 18px;
   border-image-repeat: stretch;
   transition: background-color 150ms ease;
@@ -405,7 +405,7 @@ pre,
   background-color: var(--bg-well-fallback);
   border: 1px solid transparent;
   border-image-source: var(--glass-9p-well);
-  border-image-slice: 36 fill;
+  border-image-slice: 54 fill;
   border-image-width: 18px;
   border-image-repeat: stretch;
 }
@@ -414,7 +414,7 @@ pre,
   background-color: var(--bg-control-fallback);
   border: 1px solid transparent;
   border-image-source: var(--glass-9p-control);
-  border-image-slice: 36 fill;
+  border-image-slice: 54 fill;
   border-image-width: 18px;
   border-image-repeat: stretch;
   color: var(--text-primary);
@@ -426,7 +426,7 @@ pre,
   background-color: var(--bg-sheet-fallback);
   border: 1px solid transparent;
   border-image-source: var(--glass-9p-control);
-  border-image-slice: 36 fill;
+  border-image-slice: 54 fill;
   border-image-width: 18px;
   border-image-repeat: stretch;
   box-shadow: var(--shadow-popover-lite);
