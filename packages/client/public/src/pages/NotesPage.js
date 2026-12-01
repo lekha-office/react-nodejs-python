@@ -315,7 +315,7 @@ export function NotesPage() {
                       (note) => html`
                         <article
                           key=${note.id}
-                          className="px-3 sm:px-4 py-3.5 flex items-start justify-between gap-2 transition-colors active:bg-[var(--bg-subtle)]/60 hover:bg-[var(--bg-subtle)]/40"
+                          className="note-list-item px-3 sm:px-4 py-3.5 flex items-start justify-between gap-2 transition-colors active:bg-[var(--bg-subtle)]/60 hover:bg-[var(--bg-subtle)]/40"
                         >
                           <div className="flex items-start gap-1.5 min-w-0 flex-1">
                             <button

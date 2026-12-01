@@ -120,7 +120,7 @@ export function SettingsPage() {
                   <div className="w-6 h-2 rounded-full bg-slate-900"></div>
                   <div className="w-12 h-2 rounded-full bg-slate-400/60"></div>
                 </div>
-                <div className="rounded-xl border border-white/90 bg-white/75 backdrop-blur-sm p-2 space-y-1.5 shadow-sm">
+                <div className="rounded-xl border border-white/90 bg-white/85 p-2 space-y-1.5 shadow-sm">
                   <div className="w-2/3 h-2 rounded-full bg-slate-800"></div>
                   <div className="w-full h-1.5 rounded-full bg-slate-300"></div>
                 </div>
@@ -154,7 +154,7 @@ export function SettingsPage() {
                   <div className="w-6 h-2 rounded-full bg-slate-100"></div>
                   <div className="w-12 h-2 rounded-full bg-slate-600"></div>
                 </div>
-                <div className="rounded-xl border border-white/15 bg-slate-900/75 backdrop-blur-sm p-2 space-y-1.5 shadow-sm">
+                <div className="rounded-xl border border-white/15 bg-slate-900/85 p-2 space-y-1.5 shadow-sm">
                   <div className="w-2/3 h-2 rounded-full bg-slate-200"></div>
                   <div className="w-full h-1.5 rounded-full bg-slate-700"></div>
                 </div>

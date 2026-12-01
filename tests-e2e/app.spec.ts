@@ -187,6 +187,31 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
         .evaluate((el) => getComputedStyle(el).userSelect);
       expect(toastTextSelect).toBe('text');
       expect(toastDismissSelect).toBe('none');
+
+      // Verify zero live GPU backdrop-filter or filter: blur(...) passes remain anywhere in the DOM
+      const liveBlurCount = await page.evaluate(() => {
+        let count = 0;
+        const nodes = document.querySelectorAll('*');
+        for (const el of nodes) {
+          const cs = getComputedStyle(el);
+          if (cs.backdropFilter && cs.backdropFilter !== 'none') count++;
+          if (cs.filter && cs.filter.includes('blur(')) count++;
+        }
+        return count;
+      });
+      expect(liveBlurCount).toBe(0);
+
+      // Verify 9-patch WebP border-image is bound cleanly on cards and backdrop canvas
+      const glassBindings = await page.evaluate(() => {
+        const bg = document.querySelector('.liquid-ambient-canvas');
+        const card = document.querySelector('.surface-card');
+        return {
+          canvasBg: bg ? getComputedStyle(bg).backgroundImage : '',
+          cardBorderImage: card ? getComputedStyle(card).borderImageSource : '',
+        };
+      });
+      expect(glassBindings.canvasBg).toContain('.webp');
+      expect(glassBindings.cardBorderImage).toContain('.webp');
     } finally {
       await context.close();
     }
@@ -228,5 +253,21 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
     const appJsRes = await request.get('/src/App.js');
     expect(appJsRes.status()).toBe(200);
     expect(appJsRes.headers()['cache-control']).toContain('no-cache');
+
+    for (const asset of [
+      '/assets/glass/canvas-light.webp',
+      '/assets/glass/canvas-dark.webp',
+      '/assets/glass/card-light.webp',
+      '/assets/glass/card-dark.webp',
+      '/assets/glass/chrome-top-light.webp',
+      '/assets/glass/chrome-bottom-light.webp',
+      '/assets/glass/sheet-light.webp',
+      '/assets/glass/control-light.webp',
+      '/assets/glass/well-light.webp',
+    ]) {
+      const webpRes = await request.get(asset);
+      expect(webpRes.status()).toBe(200);
+      expect(webpRes.headers()['content-type']).toContain('image/webp');
+    }
   });
 });

@@ -1,7 +1,7 @@
 // @ts-check
 /// <reference lib="webworker" />
 
-const CACHE_VERSION = 'react-esm-v6';
+const CACHE_VERSION = 'react-esm-v7';
 const STATIC_CACHE = `bp-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `bp-runtime-${CACHE_VERSION}`;
 const CONFIG_CACHE = 'bp-config-v1';
@@ -15,6 +15,20 @@ const PRECACHE_URLS = [
   '/manifest.webmanifest',
   '/favicon.svg',
   '/apple-touch-icon.png',
+  '/assets/glass/canvas-light.webp',
+  '/assets/glass/canvas-dark.webp',
+  '/assets/glass/card-light.webp',
+  '/assets/glass/card-dark.webp',
+  '/assets/glass/chrome-top-light.webp',
+  '/assets/glass/chrome-top-dark.webp',
+  '/assets/glass/chrome-bottom-light.webp',
+  '/assets/glass/chrome-bottom-dark.webp',
+  '/assets/glass/sheet-light.webp',
+  '/assets/glass/sheet-dark.webp',
+  '/assets/glass/control-light.webp',
+  '/assets/glass/control-dark.webp',
+  '/assets/glass/well-light.webp',
+  '/assets/glass/well-dark.webp',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',

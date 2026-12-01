@@ -61,7 +61,7 @@ export function BottomSheet({
 
   return html`
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay-scrim)] backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay-scrim)] animate-fade-in"
       onClick=${(/** @type {MouseEvent} */ e) => {
         if (e.target === e.currentTarget) onClose();
       }}

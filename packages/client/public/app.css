@@ -1,48 +1,46 @@
 :root {
-  /* Light Theme — Daylight 3D Liquid Glass Optical System */
+  /* Light Theme — High-Speed 9-Patch WebP 3D Liquid Glass Optical System */
   --bg-primary: #eaf1f8;
-  --bg-canvas-gradient: radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.16) 0%, transparent 46%),
-    radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.15) 0%, transparent 44%),
-    radial-gradient(circle at 52% 88%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
-    linear-gradient(165deg, #f2f7fc 0%, #e7eff8 52%, #edf3fa 100%);
 
-  --bg-surface: rgba(255, 255, 255, 0.64);
-  --bg-surface-strong: rgba(255, 255, 255, 0.8);
-  --bg-surface-glass: rgba(255, 255, 255, 0.66);
-  --bg-subtle: rgba(255, 255, 255, 0.44);
+  /* Pre-baked static WebP atmospheric light field & 9-patch RGBA glass sprites */
+  --glass-canvas-webp: url('/assets/glass/canvas-light.webp');
+  --glass-9p-card: url('/assets/glass/card-light.webp');
+  --glass-9p-chrome-top: url('/assets/glass/chrome-top-light.webp');
+  --glass-9p-chrome-bottom: url('/assets/glass/chrome-bottom-light.webp');
+  --glass-9p-sheet: url('/assets/glass/sheet-light.webp');
+  --glass-9p-control: url('/assets/glass/control-light.webp');
+  --glass-9p-well: url('/assets/glass/well-light.webp');
+
+  /* Semantic surface & subtle fallback tokens (clipped cleanly by border-radius) */
+  --bg-surface: rgba(255, 255, 255, 0.72);
+  --bg-surface-strong: rgba(255, 255, 255, 0.88);
+  --bg-surface-glass: rgba(246, 250, 255, 0.88);
+  --bg-surface-fallback: rgba(255, 255, 255, 0.14);
+  --bg-chrome-fallback: rgba(244, 249, 255, 0.35);
+  --bg-sheet-fallback: rgba(252, 254, 255, 0.38);
+  --bg-control-fallback: rgba(255, 255, 255, 0.16);
+  --bg-well-fallback: rgba(235, 242, 251, 0.18);
+  --bg-subtle: rgba(255, 255, 255, 0.56);
   --bg-hover: rgba(15, 23, 42, 0.06);
-  --bg-well: rgba(241, 245, 252, 0.62);
+  --bg-well: rgba(241, 245, 252, 0.74);
 
   --text-primary: #0b1324;
   --text-secondary: #334155;
   --text-muted: #52627a;
 
-  --border-color: rgba(255, 255, 255, 0.68);
+  --border-color: rgba(255, 255, 255, 0.72);
   --border-hairline: rgba(15, 23, 42, 0.08);
   --border-strong: rgba(15, 23, 42, 0.18);
 
-  /* 3D Liquid Glass Specular & Refraction Tokens */
   --glass-specular-top: rgba(255, 255, 255, 0.92);
   --glass-specular-edge: rgba(255, 255, 255, 0.55);
-  --glass-specular-bottom: rgba(14, 116, 144, 0.08);
-  --glass-glaze: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.58) 0%,
-    rgba(255, 255, 255, 0.12) 42%,
-    rgba(255, 255, 255, 0.02) 68%,
-    rgba(186, 230, 253, 0.16) 100%
-  );
-  --glass-orb-1: rgba(56, 189, 248, 0.34);
-  --glass-orb-2: rgba(99, 102, 241, 0.22);
-  --glass-orb-3: rgba(45, 212, 191, 0.24);
 
   --action-primary: #0f172a;
   --action-primary-hover: #1e293b;
   --action-primary-contrast: #ffffff;
   --action-primary-gradient: linear-gradient(180deg, #1e293b 0%, #0b1324 100%);
-  --action-primary-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.36),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35);
+  --action-primary-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.34),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
 
   --color-primary: #0284c7;
   --color-primary-hover: #0369a1;
@@ -56,23 +54,14 @@
   --color-danger: #dc2626;
   --color-danger-soft: rgba(220, 38, 38, 0.14);
 
-  --overlay-scrim: rgba(11, 19, 36, 0.34);
-  --shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
-  --shadow-glass-3d: 0 12px 32px -10px rgba(15, 23, 42, 0.12),
-    0 2px 6px -1px rgba(15, 23, 42, 0.05),
-    inset 0 1.5px 0 0 var(--glass-specular-top),
-    inset 1px 0 0 0 var(--glass-specular-edge),
-    inset 0 -1px 0 0 var(--glass-specular-bottom);
-  --shadow-glass-3d-hover: 0 18px 38px -10px rgba(2, 132, 199, 0.16),
-    0 4px 10px -2px rgba(15, 23, 42, 0.07),
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.98),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.7),
-    inset 0 -1px 0 0 var(--glass-specular-bottom);
-  --shadow-sheet: 0 -18px 48px -8px rgba(15, 23, 42, 0.2),
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.95);
-  --shadow-popover: 0 16px 38px -8px rgba(15, 23, 42, 0.18),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  --overlay-scrim: rgba(11, 19, 36, 0.44);
+  --shadow-sm: 0 2px 6px -2px rgba(15, 23, 42, 0.08);
+  --shadow-glass-lite: 0 10px 26px -10px rgba(15, 23, 42, 0.12),
+    0 2px 6px -2px rgba(15, 23, 42, 0.05);
+  --shadow-chrome-top: 0 4px 16px -8px rgba(15, 23, 42, 0.12);
+  --shadow-chrome-bottom: 0 -8px 24px -10px rgba(15, 23, 42, 0.13);
+  --shadow-sheet-lite: 0 -14px 36px -8px rgba(15, 23, 42, 0.20);
+  --shadow-popover-lite: 0 12px 28px -8px rgba(15, 23, 42, 0.18);
 
   --radius-sm: 12px;
   --radius-md: 20px;
@@ -85,50 +74,46 @@
 
 [data-theme='dark'],
 :root.dark {
-  /* Dark Theme — Deep Obsidian 3D Liquid Glass Optical System */
+  /* Dark Theme — Deep Obsidian 9-Patch WebP 3D Liquid Glass Optical System */
   --bg-primary: #060a14;
-  --bg-canvas-gradient: radial-gradient(circle at 14% 12%, rgba(14, 165, 233, 0.16) 0%, transparent 45%),
-    radial-gradient(circle at 86% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 46%),
-    radial-gradient(circle at 50% 90%, rgba(20, 184, 166, 0.12) 0%, transparent 48%),
-    linear-gradient(165deg, #070c18 0%, #050811 55%, #090e1d 100%);
 
-  --bg-surface: rgba(17, 25, 42, 0.56);
-  --bg-surface-strong: rgba(20, 29, 48, 0.78);
-  --bg-surface-glass: rgba(14, 21, 36, 0.64);
-  --bg-subtle: rgba(30, 41, 64, 0.45);
+  --glass-canvas-webp: url('/assets/glass/canvas-dark.webp');
+  --glass-9p-card: url('/assets/glass/card-dark.webp');
+  --glass-9p-chrome-top: url('/assets/glass/chrome-top-dark.webp');
+  --glass-9p-chrome-bottom: url('/assets/glass/chrome-bottom-dark.webp');
+  --glass-9p-sheet: url('/assets/glass/sheet-dark.webp');
+  --glass-9p-control: url('/assets/glass/control-dark.webp');
+  --glass-9p-well: url('/assets/glass/well-dark.webp');
+
+  --bg-surface: rgba(17, 25, 42, 0.72);
+  --bg-surface-strong: rgba(20, 29, 48, 0.88);
+  --bg-surface-glass: rgba(14, 21, 36, 0.88);
+  --bg-surface-fallback: rgba(14, 21, 36, 0.20);
+  --bg-chrome-fallback: rgba(11, 17, 30, 0.42);
+  --bg-sheet-fallback: rgba(14, 22, 38, 0.46);
+  --bg-control-fallback: rgba(18, 28, 48, 0.22);
+  --bg-well-fallback: rgba(7, 12, 24, 0.26);
+  --bg-subtle: rgba(30, 41, 64, 0.54);
   --bg-hover: rgba(148, 163, 184, 0.12);
-  --bg-well: rgba(8, 13, 25, 0.54);
+  --bg-well: rgba(8, 13, 25, 0.72);
 
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
 
-  --border-color: rgba(255, 255, 255, 0.13);
+  --border-color: rgba(255, 255, 255, 0.14);
   --border-hairline: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.22);
 
-  /* Dark Mode Specular Rim & Inner Refraction */
   --glass-specular-top: rgba(255, 255, 255, 0.26);
-  --glass-specular-edge: rgba(255, 255, 255, 0.1);
-  --glass-specular-bottom: rgba(56, 189, 248, 0.08);
-  --glass-glaze: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0.03) 38%,
-    rgba(255, 255, 255, 0) 68%,
-    rgba(56, 189, 248, 0.08) 100%
-  );
-  --glass-orb-1: rgba(14, 165, 233, 0.24);
-  --glass-orb-2: rgba(99, 102, 241, 0.22);
-  --glass-orb-3: rgba(20, 184, 166, 0.18);
+  --glass-specular-edge: rgba(255, 255, 255, 0.10);
 
   --action-primary: #f8fafc;
   --action-primary-hover: #e2e8f0;
   --action-primary-contrast: #070c18;
   --action-primary-gradient: linear-gradient(180deg, #ffffff 0%, #dce7f5 100%);
-  --action-primary-shadow: 0 10px 26px -6px rgba(56, 189, 248, 0.25),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 0 rgba(15, 23, 42, 0.18);
+  --action-primary-shadow: 0 8px 20px -6px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
 
   --color-primary: #38bdf8;
   --color-primary-hover: #7dd3fc;
@@ -142,23 +127,14 @@
   --color-danger: #f87171;
   --color-danger-soft: rgba(248, 113, 113, 0.18);
 
-  --overlay-scrim: rgba(2, 6, 16, 0.68);
-  --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
-  --shadow-glass-3d: 0 16px 40px -12px rgba(0, 0, 0, 0.62),
-    0 2px 8px -1px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 0 var(--glass-specular-top),
-    inset 1px 0 0 0 var(--glass-specular-edge),
-    inset 0 -1px 0 0 var(--glass-specular-bottom);
-  --shadow-glass-3d-hover: 0 22px 46px -10px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(56, 189, 248, 0.14),
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.32),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 0 rgba(56, 189, 248, 0.14);
-  --shadow-sheet: 0 -20px 56px -6px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
-  --shadow-popover: 0 20px 44px -8px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+  --overlay-scrim: rgba(2, 6, 16, 0.74);
+  --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.42);
+  --shadow-glass-lite: 0 12px 30px -10px rgba(0, 0, 0, 0.56),
+    0 2px 6px -2px rgba(0, 0, 0, 0.30);
+  --shadow-chrome-top: 0 4px 18px -8px rgba(0, 0, 0, 0.52);
+  --shadow-chrome-bottom: 0 -10px 26px -10px rgba(0, 0, 0, 0.62);
+  --shadow-sheet-lite: 0 -16px 40px -8px rgba(0, 0, 0, 0.72);
+  --shadow-popover-lite: 0 14px 32px -8px rgba(0, 0, 0, 0.66);
 }
 
 *,
@@ -174,8 +150,6 @@ body {
   padding: 0;
   min-height: 100dvh;
   background-color: var(--bg-primary);
-  background-image: var(--bg-canvas-gradient);
-  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.5;
@@ -256,166 +230,118 @@ pre,
 }
 
 /* ==========================================================================
-   Atmospheric GPU-Composited Ambient Light Canvas (behind Liquid Glass)
+   Static Pre-Baked WebP Atmospheric Light Field (Zero Filter / Zero Animation)
    ========================================================================== */
 .liquid-ambient-canvas {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
   contain: strict;
-}
-
-.liquid-orb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(72px);
-  opacity: 0.75;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-}
-
-.liquid-orb-1 {
-  top: -10%;
-  left: -8%;
-  width: 44vw;
-  height: 44vw;
-  min-width: 260px;
-  min-height: 260px;
-  max-width: 520px;
-  max-height: 520px;
-  background: radial-gradient(circle, var(--glass-orb-1) 0%, transparent 70%);
-  animation: liquid-drift-a 22s ease-in-out infinite alternate;
-}
-
-.liquid-orb-2 {
-  top: 24%;
-  right: -12%;
-  width: 40vw;
-  height: 40vw;
-  min-width: 240px;
-  min-height: 240px;
-  max-width: 480px;
-  max-height: 480px;
-  background: radial-gradient(circle, var(--glass-orb-2) 0%, transparent 70%);
-  animation: liquid-drift-b 26s ease-in-out infinite alternate;
-}
-
-.liquid-orb-3 {
-  bottom: -14%;
-  left: 28%;
-  width: 42vw;
-  height: 42vw;
-  min-width: 240px;
-  min-height: 240px;
-  max-width: 500px;
-  max-height: 500px;
-  background: radial-gradient(circle, var(--glass-orb-3) 0%, transparent 70%);
-  animation: liquid-drift-c 20s ease-in-out infinite alternate;
+  background-color: var(--bg-primary);
+  background-image: var(--glass-canvas-webp);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* ==========================================================================
-   3D Liquid Glass Surfaces & Specular Bevels
+   High-Speed CSS 9-Patch WebP Liquid Glass Surfaces (Zero backdrop-filter)
    ========================================================================== */
 .surface-card {
   position: relative;
-  background-color: var(--bg-surface);
-  background-image: var(--glass-glaze);
-  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface-fallback);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-glass-3d);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 180ms ease;
+  border-image-source: var(--glass-9p-card);
+  border-image-slice: 48 fill;
+  border-image-width: 24px;
+  border-image-repeat: stretch;
+  box-shadow: var(--shadow-glass-lite);
+  contain: layout style;
 }
 
 .surface-card-interactive {
-  transform: perspective(900px) translateZ(0);
-  will-change: transform;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .surface-card-interactive:hover {
-  transform: perspective(900px) translate3d(0, -2px, 0);
-  box-shadow: var(--shadow-glass-3d-hover);
+  transform: translate3d(0, -2px, 0);
 }
 
 .surface-card-interactive:active {
-  transform: perspective(900px) translate3d(0, 1px, 0) scale(0.985);
+  transform: translate3d(0, 1px, 0) scale(0.985);
 }
 
-/* Liquid Glass Top App Bar & Bottom Tab Bar Chrome */
+/* Liquid Glass Top App Bar & Bottom Tab Bar Chrome (Static 9-Patch WebP) */
 .glass-chrome-top {
-  background-color: var(--bg-surface-glass);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, transparent 100%);
-  border-bottom: 1px solid var(--border-color);
-  box-shadow: 0 4px 20px -8px rgba(15, 23, 42, 0.12),
-    inset 0 -1px 0 0 var(--border-hairline);
-  backdrop-filter: blur(26px) saturate(200%);
-  -webkit-backdrop-filter: blur(26px) saturate(200%);
-}
-
-[data-theme='dark'] .glass-chrome-top,
-:root.dark .glass-chrome-top {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 100%);
-  box-shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.55),
-    inset 0 -1px 0 0 var(--border-hairline);
+  background-color: var(--bg-chrome-fallback);
+  border: 0 solid transparent;
+  border-image-source: var(--glass-9p-chrome-top);
+  border-image-slice: 16 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  box-shadow: var(--shadow-chrome-top);
+  contain: layout style;
 }
 
 .glass-chrome-bottom {
-  background-color: var(--bg-surface-glass);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 55%);
-  border-top: 1px solid var(--border-color);
-  box-shadow: 0 -10px 30px -10px rgba(15, 23, 42, 0.14),
-    inset 0 1px 0 0 var(--glass-specular-top);
-  backdrop-filter: blur(28px) saturate(210%);
-  -webkit-backdrop-filter: blur(28px) saturate(210%);
-}
-
-[data-theme='dark'] .glass-chrome-bottom,
-:root.dark .glass-chrome-bottom {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 60%);
-  box-shadow: 0 -12px 36px -10px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 0 var(--glass-specular-top);
+  background-color: var(--bg-chrome-fallback);
+  border: 0 solid transparent;
+  border-image-source: var(--glass-9p-chrome-bottom);
+  border-image-slice: 16 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  box-shadow: var(--shadow-chrome-bottom);
+  contain: layout style;
 }
 
 /* Active Bottom Tab Liquid Lens */
 .glass-tab-active {
   background-color: var(--color-primary-soft);
-  box-shadow: inset 0 1px 0 0 var(--glass-specular-top),
-    0 2px 10px -3px rgba(2, 132, 199, 0.22);
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
 }
 
-/* Sculpted 3D Liquid Glass Bottom Sheet */
+/* Sculpted 3D Liquid Glass Bottom Sheet (Top-Rounded 9-Patch WebP) */
 .glass-sheet {
-  background-color: var(--bg-surface-strong);
-  background-image: var(--glass-glaze);
-  border-top: 1px solid var(--border-color);
-  border-left: 1px solid var(--border-color);
-  border-right: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sheet);
-  backdrop-filter: blur(30px) saturate(210%);
-  -webkit-backdrop-filter: blur(30px) saturate(210%);
+  background-color: var(--bg-sheet-fallback);
+  border: 1px solid transparent;
+  border-bottom-width: 0;
+  border-image-source: var(--glass-9p-sheet);
+  border-image-slice: 64 64 24 64 fill;
+  border-image-width: 32px 32px 12px 32px;
+  border-image-repeat: stretch;
+  box-shadow: var(--shadow-sheet-lite);
 }
 
-/* Sculpted 3D Liquid Glass Buttons */
+/* Frosted Non-Blurred Status Banners */
+.glass-banner-info {
+  background-color: var(--bg-surface-strong);
+  background-image: linear-gradient(90deg, var(--color-primary-soft) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.glass-banner-warning {
+  background-color: var(--bg-surface-strong);
+  background-image: linear-gradient(90deg, var(--color-warning-soft) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+/* Sculpted 3D Liquid Glass Buttons (Compositor-only transform transitions) */
 .glass-btn {
-  transform: perspective(700px) translateZ(0);
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
 }
 
 .glass-btn:hover:not(:disabled) {
-  transform: perspective(700px) translate3d(0, -1px, 0);
+  transform: translate3d(0, -1px, 0);
 }
 
 .glass-btn:active:not(:disabled) {
-  transform: perspective(700px) translate3d(0, 1px, 0) scale(0.965);
+  transform: translate3d(0, 1px, 0) scale(0.965);
 }
 
 .glass-btn-primary {
@@ -426,18 +352,14 @@ pre,
 }
 
 .glass-btn-outline {
-  background-color: var(--bg-surface);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, transparent 100%);
+  background-color: var(--bg-control-fallback);
   color: var(--text-primary);
-  border-color: var(--border-color);
+  border-color: transparent;
+  border-image-source: var(--glass-9p-control);
+  border-image-slice: 36 fill;
+  border-image-width: 18px;
+  border-image-repeat: stretch;
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(16px) saturate(165%);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
-}
-
-[data-theme='dark'] .glass-btn-outline,
-:root.dark .glass-btn-outline {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 100%);
 }
 
 .glass-btn-secondary {
@@ -450,8 +372,8 @@ pre,
 .glass-btn-destructive {
   background-color: var(--color-danger-soft);
   color: var(--color-danger);
-  border-color: rgba(220, 38, 38, 0.22);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+  border-color: rgba(220, 38, 38, 0.24);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
 }
 
 .glass-btn-destructive:hover:not(:disabled),
@@ -461,69 +383,63 @@ pre,
   border-color: transparent;
 }
 
-/* Recessed Frosted Glass Input Wells */
+/* Recessed Frosted Glass Input Wells (Static 9-Patch WebP) */
 .glass-input {
-  background-color: var(--bg-well);
-  border: 1px solid var(--border-hairline);
-  box-shadow: inset 0 2px 4px -2px rgba(15, 23, 42, 0.08),
-    0 1px 0 0 var(--glass-specular-edge);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
-}
-
-[data-theme='dark'] .glass-input,
-:root.dark .glass-input {
-  box-shadow: inset 0 2px 6px -2px rgba(0, 0, 0, 0.45),
-    0 1px 0 0 rgba(255, 255, 255, 0.08);
+  background-color: var(--bg-well-fallback);
+  border: 1px solid transparent;
+  border-image-source: var(--glass-9p-well);
+  border-image-slice: 36 fill;
+  border-image-width: 18px;
+  border-image-repeat: stretch;
+  transition: background-color 150ms ease;
 }
 
 .glass-input:focus {
-  border-color: var(--color-primary);
-  background-color: var(--bg-surface-strong);
-  box-shadow: 0 0 0 3px var(--color-primary-soft),
-    inset 0 1px 2px rgba(15, 23, 42, 0.04);
+  background-color: var(--bg-surface-fallback);
+  box-shadow: 0 0 0 2px var(--color-primary), 0 0 0 5px var(--color-primary-soft);
   outline: none;
 }
 
-/* Recessed Liquid Glass Segmented Track + 3D Floating Active Segment */
+/* Recessed Liquid Glass Segmented Track + Floating Active Segment (9-Patch WebP) */
 .glass-track {
-  background-color: var(--bg-well);
-  border: 1px solid var(--border-hairline);
-  box-shadow: inset 0 2px 5px -2px rgba(15, 23, 42, 0.1),
-    0 1px 0 0 var(--glass-specular-edge);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: var(--bg-well-fallback);
+  border: 1px solid transparent;
+  border-image-source: var(--glass-9p-well);
+  border-image-slice: 36 fill;
+  border-image-width: 18px;
+  border-image-repeat: stretch;
 }
 
 .glass-segment-active {
-  background-color: var(--bg-surface-strong);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, transparent 100%);
+  background-color: var(--bg-control-fallback);
+  border: 1px solid transparent;
+  border-image-source: var(--glass-9p-control);
+  border-image-slice: 36 fill;
+  border-image-width: 18px;
+  border-image-repeat: stretch;
   color: var(--text-primary);
-  box-shadow: 0 4px 12px -3px rgba(15, 23, 42, 0.14),
-    inset 0 1px 0 0 var(--glass-specular-top);
-}
-
-[data-theme='dark'] .glass-segment-active,
-:root.dark .glass-segment-active {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, transparent 100%);
-  box-shadow: 0 4px 14px -3px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 0 var(--glass-specular-top);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Floating Liquid Glass Toast & Icon Wells */
 .glass-toast {
-  background-color: var(--bg-surface-strong);
-  background-image: var(--glass-glaze);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-popover);
-  backdrop-filter: blur(24px) saturate(195%);
-  -webkit-backdrop-filter: blur(24px) saturate(195%);
+  background-color: var(--bg-sheet-fallback);
+  border: 1px solid transparent;
+  border-image-source: var(--glass-9p-control);
+  border-image-slice: 36 fill;
+  border-image-width: 18px;
+  border-image-repeat: stretch;
+  box-shadow: var(--shadow-popover-lite);
 }
 
 .glass-icon-well {
-  box-shadow: inset 0 1px 0 0 var(--glass-specular-top),
-    0 2px 6px -2px rgba(15, 23, 42, 0.1);
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
+}
+
+/* Offscreen layout/paint virtualization for long scrollable note lists */
+.note-list-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 92px;
 }
 
 /* Safe-area inset support for notched iOS/Android PWAs */
@@ -554,33 +470,6 @@ select:focus-visible,
 /* ==========================================================================
    GPU-Composited Smooth Animations (transform & opacity only)
    ========================================================================== */
-@keyframes liquid-drift-a {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    transform: translate3d(6%, 8%, 0) scale(1.08);
-  }
-}
-
-@keyframes liquid-drift-b {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    transform: translate3d(-7%, 6%, 0) scale(1.06);
-  }
-}
-
-@keyframes liquid-drift-c {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    transform: translate3d(5%, -7%, 0) scale(1.07);
-  }
-}
-
 @keyframes ui-fade-in {
   from {
     opacity: 0;
@@ -661,9 +550,6 @@ select:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .liquid-orb {
-    animation: none !important;
-  }
   *,
   *::before,
   *::after {

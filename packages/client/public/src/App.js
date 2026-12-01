@@ -94,12 +94,8 @@ export function App() {
 
   return html`
     <div className="relative min-h-[100dvh] flex flex-col text-[var(--text-primary)]">
-      <!-- Atmospheric GPU-composited light field refracted behind Liquid Glass surfaces -->
-      <div className="liquid-ambient-canvas" aria-hidden="true">
-        <div className="liquid-orb liquid-orb-1"></div>
-        <div className="liquid-orb liquid-orb-2"></div>
-        <div className="liquid-orb liquid-orb-3"></div>
-      </div>
+      <!-- Static pre-baked WebP atmospheric light field (zero live blur / zero idle GPU animation) -->
+      <div className="liquid-ambient-canvas" aria-hidden="true"></div>
 
       <!-- Compact Liquid Glass Sticky Top App Bar (48px height, <= 15% aggregate chrome with 56px bottom bar) -->
       <header className="sticky top-0 z-20 h-12 glass-chrome-top">
@@ -163,7 +159,7 @@ export function App() {
       ${pwa.updateAvailable &&
       html`
         <div
-          className="relative z-10 bg-[var(--color-primary-soft)] backdrop-blur-md border-b border-[var(--border-color)] px-4 sm:px-6 py-3"
+          className="relative z-10 glass-banner-info px-4 sm:px-6 py-3"
           role="status"
           data-message-type="notification"
           data-testid="pwa-update-banner"
