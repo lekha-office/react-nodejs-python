@@ -2,11 +2,11 @@
 import { html } from '../../html.js';
 
 /**
- * Single-elevation flat Card surface with 1px hairline border.
+ * Touch-friendly single-elevation Card surface with 16px rounded geometry.
  * @param {{ className?: string; children?: unknown; as?: 'div' | 'section' | 'article' }} props
  */
 export function Card({ className = '', children, as = 'section' }) {
-  const classes = `surface-card ${className}`.trim();
+  const classes = `surface-card overflow-hidden ${className}`.trim();
   if (as === 'article') {
     return html`<article className=${classes}>${children}</article>`;
   }
@@ -21,7 +21,7 @@ export function Card({ className = '', children, as = 'section' }) {
  */
 export function CardHeader({ className = '', children }) {
   return html`
-    <div className=${`px-6 py-5 border-b border-[var(--border-color)] ${className}`.trim()}>
+    <div className=${`px-5 py-4 border-b border-[var(--border-color)] ${className}`.trim()}>
       ${children}
     </div>
   `;
@@ -32,7 +32,7 @@ export function CardHeader({ className = '', children }) {
  */
 export function CardTitle({ className = '', children }) {
   return html`
-    <h2 className=${`font-display text-base font-semibold tracking-tight text-[var(--text-primary)] ${className}`.trim()}>
+    <h2 className=${`font-display text-base font-bold tracking-tight text-[var(--text-primary)] ${className}`.trim()}>
       ${children}
     </h2>
   `;
@@ -43,7 +43,7 @@ export function CardTitle({ className = '', children }) {
  */
 export function CardDescription({ className = '', children }) {
   return html`
-    <p className=${`text-sm text-[var(--text-muted)] mt-1 ${className}`.trim()}>
+    <p className=${`text-sm text-[var(--text-muted)] mt-0.5 ${className}`.trim()}>
       ${children}
     </p>
   `;
@@ -53,7 +53,7 @@ export function CardDescription({ className = '', children }) {
  * @param {{ className?: string; children?: unknown }} props
  */
 export function CardContent({ className = '', children }) {
-  return html`<div className=${`p-6 ${className}`.trim()}>${children}</div>`;
+  return html`<div className=${`p-5 ${className}`.trim()}>${children}</div>`;
 }
 
 /**
@@ -61,7 +61,7 @@ export function CardContent({ className = '', children }) {
  */
 export function CardFooter({ className = '', children }) {
   return html`
-    <div className=${`px-6 py-4 border-t border-[var(--border-color)] flex items-center justify-between gap-3 ${className}`.trim()}>
+    <div className=${`px-5 py-3.5 border-t border-[var(--border-color)] flex items-center justify-between gap-3 ${className}`.trim()}>
       ${children}
     </div>
   `;

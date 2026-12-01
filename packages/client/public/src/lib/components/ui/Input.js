@@ -1,8 +1,13 @@
 // @ts-check
 import { html } from '../../html.js';
 
+/**
+ * Touch-first Input, Textarea, and Label primitives.
+ * Uses 16px (`text-base`) font size and >= 48px height to prevent iOS Safari zoom-on-focus
+ * and ensure comfortable finger tapping.
+ */
 const BASE_FIELD =
-  'w-full rounded-md border border-[var(--border-color)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-strong)] focus:border-[var(--color-primary)] disabled:opacity-50 disabled:cursor-not-allowed';
+  'w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:border-[var(--color-primary)] focus:bg-[var(--bg-surface)] disabled:opacity-50 disabled:cursor-not-allowed';
 
 /**
  * @param {{ htmlFor?: string; className?: string; children?: unknown }} props
@@ -11,7 +16,7 @@ export function Label({ htmlFor, className = '', children }) {
   return html`
     <label
       htmlFor=${htmlFor}
-      className=${`block text-sm font-medium text-[var(--text-primary)] ${className}`.trim()}
+      className=${`block text-sm font-semibold text-[var(--text-primary)] ${className}`.trim()}
     >
       ${children}
     </label>
@@ -19,8 +24,6 @@ export function Label({ htmlFor, className = '', children }) {
 }
 
 /**
- * Modern React Input primitive. Defaults to non-autofill security attributes per AGENTS.md
- * (override `autoComplete` on auth routes like `/login`).
  * @param {{
  *   id?: string;
  *   type?: string;
@@ -70,13 +73,12 @@ export function Input({
       spellCheck=${spellCheck}
       data-form-type=${dataFormType}
       aria-label=${ariaLabel}
-      className=${`${BASE_FIELD} min-h-[40px] ${className}`.trim()}
+      className=${`${BASE_FIELD} min-h-[48px] ${className}`.trim()}
     />
   `;
 }
 
 /**
- * Modern React Textarea primitive.
  * @param {{
  *   id?: string;
  *   value: string;
@@ -120,7 +122,7 @@ export function Textarea({
       autoComplete=${autoComplete}
       spellCheck=${spellCheck}
       data-form-type=${dataFormType}
-      className=${`${BASE_FIELD} resize-y min-h-[84px] ${className}`.trim()}
+      className=${`${BASE_FIELD} resize-y min-h-[96px] ${className}`.trim()}
     ></textarea>
   `;
 }

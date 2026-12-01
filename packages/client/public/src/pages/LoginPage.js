@@ -43,62 +43,10 @@ export function LoginPage() {
   }
 
   return html`
-    <div className="max-w-4xl mx-auto py-4">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <!-- Context Panel -->
-        <${Card} className="lg:col-span-5 flex flex-col justify-between bg-[var(--bg-subtle)]/50">
-          <${CardHeader}>
-            <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[var(--action-primary)] text-[var(--action-primary-contrast)] mb-4">
-              <${Icon} name="shield" size=${18} />
-            </div>
-            <${CardTitle}>Secure Offline-First Auth</${CardTitle}>
-            <${CardDescription}>
-              Short-lived JWT access tokens, HttpOnly refresh cookies, and double-submit HMAC CSRF verification.
-            </${CardDescription}>
-          </${CardHeader}>
-
-          <${CardContent} className="space-y-4">
-            <ul className="space-y-3 text-sm text-[var(--text-secondary)]">
-              <li className="flex items-start gap-2.5">
-                <${Icon} name="check" size=${15} className="text-[var(--color-primary)] shrink-0 mt-0.5" />
-                <span>Automatic token refresh on expired sessions</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <${Icon} name="check" size=${15} className="text-[var(--color-primary)] shrink-0 mt-0.5" />
-                <span>Offline notes flush automatically once signed in</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <${Icon} name="check" size=${15} className="text-[var(--color-primary)] shrink-0 mt-0.5" />
-                <span>Cached identity retained safely during network blips</span>
-              </li>
-            </ul>
-
-            ${cfg.config.features.demoMode &&
-            mode === 'login' &&
-            html`
-              <div className="pt-4 border-t border-[var(--border-color)] space-y-2">
-                <p className="text-xs font-medium text-[var(--text-muted)]">Demo Account</p>
-                <p className="font-mono text-xs text-[var(--text-secondary)]">
-                  demo@example.com
-                </p>
-                <${Button}
-                  variant="outline"
-                  size="sm"
-                  onClick=${() => {
-                    setEmail('demo@example.com');
-                    setPassword('DemoPassword123!');
-                    authCtrl.clearError();
-                  }}
-                >
-                  Use Demo Credentials
-                </${Button}>
-              </div>
-            `}
-          </${CardContent}>
-        </${Card}>
-
-        <!-- Auth Form Panel -->
-        <${Card} className="lg:col-span-7">
+    <div className="max-w-4xl mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Touch Auth Form Panel (first on mobile so keyboard & inputs are immediately reachable) -->
+        <${Card} className="order-1 lg:order-2 lg:col-span-7">
           <${CardHeader} className="space-y-4">
             <div>
               <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
@@ -133,10 +81,10 @@ export function LoginPage() {
               ${auth.error &&
               html`
                 <div
-                  className="p-3 rounded-md border border-[var(--color-danger)]/30 bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-sm font-medium flex items-center gap-2"
+                  className="p-3.5 rounded-xl border border-[var(--color-danger)]/30 bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-sm font-medium flex items-center gap-2.5"
                   role="alert"
                 >
-                  <${Icon} name="alert-circle" size=${16} className="shrink-0" />
+                  <${Icon} name="alert-circle" size=${18} className="shrink-0" />
                   <span>${auth.error}</span>
                 </div>
               `}
@@ -181,20 +129,20 @@ export function LoginPage() {
                     placeholder="Enter your password"
                     autoComplete=${mode === 'login' ? 'current-password' : 'new-password'}
                     required=${true}
-                    className="pr-10"
+                    className="pr-14"
                   />
                   <button
                     type="button"
                     onClick=${() => setShowPassword((v) => !v)}
                     aria-label=${showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-muted)] active:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
                   >
-                    <${Icon} name=${showPassword ? 'eye-off' : 'eye'} size=${15} />
+                    <${Icon} name=${showPassword ? 'eye-off' : 'eye'} size=${18} />
                   </button>
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 space-y-3">
                 <${Button}
                   type="submit"
                   variant="primary"
@@ -204,8 +152,56 @@ export function LoginPage() {
                 >
                   ${auth.loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
                 </${Button}>
+
+                ${cfg.config.features.demoMode &&
+                mode === 'login' &&
+                html`
+                  <${Button}
+                    variant="outline"
+                    size="md"
+                    className="w-full"
+                    onClick=${() => {
+                      setEmail('demo@example.com');
+                      setPassword('DemoPassword123!');
+                      authCtrl.clearError();
+                      toastCtrl.info('Demo credentials filled');
+                    }}
+                  >
+                    Use Demo Credentials
+                  </${Button}>
+                `}
               </div>
             </form>
+          </${CardContent}>
+        </${Card}>
+
+        <!-- Security Info Card -->
+        <${Card} className="order-2 lg:order-1 lg:col-span-5 flex flex-col justify-between bg-[var(--bg-subtle)]/50">
+          <${CardHeader}>
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[var(--action-primary)] text-[var(--action-primary-contrast)] mb-3">
+              <${Icon} name="shield" size=${20} />
+            </div>
+            <${CardTitle}>Secure Offline-First Auth</${CardTitle}>
+            <${CardDescription}>
+              Short-lived JWT access tokens, HttpOnly refresh cookies, and double-submit HMAC CSRF verification.
+            </${CardDescription}>
+          </${CardHeader}>
+
+          <${CardContent} className="space-y-4">
+            <ul className="space-y-3 text-sm text-[var(--text-secondary)]">
+              <li className="flex items-start gap-2.5">
+                <${Icon} name="check" size=${16} className="text-[var(--color-primary)] shrink-0 mt-0.5" />
+                <span>Automatic token refresh on expired sessions</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <${Icon} name="check" size=${16} className="text-[var(--color-primary)] shrink-0 mt-0.5" />
+                <span>Offline notes flush automatically once signed in</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <${Icon} name="check" size=${16} className="text-[var(--color-primary)] shrink-0 mt-0.5" />
+                <span>Cached identity retained safely during network blips</span>
+              </li>
+            </ul>
           </${CardContent}>
         </${Card}>
       </div>

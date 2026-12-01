@@ -184,6 +184,7 @@ export class PwaService {
     }
 
     try {
+      const hadController = Boolean(navigator.serviceWorker.controller);
       const reg = await navigator.serviceWorker.register('/service-worker.js', {
         scope: '/',
         updateViaCache: 'none',
@@ -207,7 +208,11 @@ export class PwaService {
       });
 
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        safeReload(false);
+        // Only reload when replacing an already-active Service Worker controller,
+        // not during initial first-visit clients.claim() activation.
+        if (hadController) {
+          safeReload(false);
+        }
       });
 
       this._updateTimer = setInterval(() => {

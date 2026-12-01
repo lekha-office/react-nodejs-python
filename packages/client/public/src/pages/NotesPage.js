@@ -19,7 +19,7 @@ import {
 } from '../lib/components/ui/Card.js';
 import { Input, Label, Textarea } from '../lib/components/ui/Input.js';
 import { SegmentedTabs } from '../lib/components/ui/Tabs.js';
-import { Dialog } from '../lib/components/ui/Dialog.js';
+import { BottomSheet } from '../lib/components/ui/BottomSheet.js';
 import { Skeleton } from '../lib/components/ui/Skeleton.js';
 
 export function NotesPage() {
@@ -84,65 +84,69 @@ export function NotesPage() {
   }
 
   /** @param {import('@boilerplate/shared-lib').NoteItem} note */
-  function openEditDialog(note) {
+  function openEditSheet(note) {
     setEditingNote(note);
     setEditTitle(note.title);
     setEditContent(note.content || '');
   }
 
-  /** @param {SubmitEvent} e */
-  async function handleEditSave(e) {
-    e.preventDefault();
+  async function saveEditedNote() {
     if (!editingNote || !editTitle.trim()) return;
     await notesCtrl.updateNote(editingNote.id, editTitle, editContent);
     setEditingNote(null);
     toastCtrl.success('Note updated');
   }
 
+  /** @param {SubmitEvent} e */
+  async function handleEditSubmit(e) {
+    e.preventDefault();
+    await saveEditedNote();
+  }
+
   return html`
-    <div className="space-y-6">
-      <!-- Page Header -->
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--border-color)]">
+    <div className="space-y-5">
+      <!-- Touch Page Header -->
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-color)]">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             Offline-First Notes
           </h1>
           <p className="text-sm text-[var(--text-muted)] mt-1">
-            Optimistic IndexedDB writes with an automatic background mutation sync queue.
+            Instant IndexedDB writes with automatic background sync.
           </p>
         </div>
 
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0">
           ${notesState.pendingSyncCount > 0
             ? html`
                 <span
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-[var(--color-warning)] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums text-[var(--color-warning)] whitespace-nowrap"
                   data-testid="pending-sync-badge"
                 >
-                  <${Icon} name="alert-circle" size=${14} />
+                  <${Icon} name="alert-circle" size=${16} />
                   <span>${notesState.pendingSyncCount} pending sync</span>
                 </span>
               `
             : html`
                 <span
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-success)] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-success)] whitespace-nowrap"
                   data-testid="pending-sync-badge"
                 >
-                  <${Icon} name="check-circle" size=${14} />
+                  <${Icon} name="check-circle" size=${16} />
                   <span>All synced</span>
                 </span>
               `}
 
           <${Button}
             variant="outline"
-            size="sm"
+            size="md"
             disabled=${!pwa.isOnline || !auth.isAuthenticated || notesState.syncing}
             onClick=${async () => {
               await notesCtrl.flushSyncQueue();
               toastCtrl.success('Sync queue processed');
             }}
           >
-            <${Icon} name="sync" size=${14} />
+            <${Icon} name="sync" size=${16} />
             <span>${notesState.syncing ? 'Syncing...' : 'Sync Now'}</span>
           </${Button}>
         </div>
@@ -150,30 +154,30 @@ export function NotesPage() {
 
       ${!auth.isAuthenticated &&
       html`
-        <div className="surface-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm bg-[var(--bg-subtle)]/60">
+        <div className="surface-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="flex items-center gap-2.5 text-[var(--text-secondary)]">
-            <${Icon} name="info" size=${16} className="text-[var(--color-primary)] shrink-0" />
+            <${Icon} name="info" size=${18} className="text-[var(--color-primary)] shrink-0" />
             <span>
-              Local guest mode active. Notes are stored in IndexedDB on this browser until you sign in.
+              Local guest mode active. Notes stay in IndexedDB until you sign in.
             </span>
           </div>
           <${Link}
             href="/login"
-            className="text-xs font-semibold text-[var(--color-primary)] hover:underline whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-[var(--color-primary-soft)] text-sm font-semibold text-[var(--color-primary)] whitespace-nowrap shrink-0 hover:no-underline active:scale-[0.97] transition-transform"
           >
             Sign in
           </${Link}>
         </div>
       `}
 
-      <!-- 2-Column Modern React Composer + Workbench -->
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Composer Panel -->
-        <${Card} className="lg:col-span-4 lg:sticky lg:top-20">
+      <!-- Responsive 2-Column Composer + Touch List -->
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Touch Composer Card -->
+        <${Card} className="lg:col-span-4 lg:sticky lg:top-16">
           <${CardHeader}>
             <${CardTitle}>New Note</${CardTitle}>
             <${CardDescription}>
-              Saved instantaneously—even with network disconnected.
+              Saved locally right away—even offline.
             </${CardDescription}>
           </${CardHeader}>
           <${CardContent}>
@@ -181,7 +185,7 @@ export function NotesPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <${Label} htmlFor="note-title">Title</${Label}>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                  <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
                     ${title.length}/${cfg.config.limits.maxNoteTitleLength}
                   </span>
                 </div>
@@ -198,36 +202,37 @@ export function NotesPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <${Label} htmlFor="note-content">Details</${Label}>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                  <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
                     ${content.length}/${cfg.config.limits.maxNoteBodyLength}
                   </span>
                 </div>
                 <${Textarea}
                   id="note-content"
-                  rows=${4}
+                  rows=${3}
                   value=${content}
                   onChange=${setContent}
                   maxLength=${cfg.config.limits.maxNoteBodyLength}
-                  placeholder="Optional notes, checklist items, or context..."
+                  placeholder="Optional details or checklist..."
                 />
               </div>
 
               <${Button}
                 type="submit"
                 variant="primary"
+                size="lg"
                 className="w-full"
                 data-testid="add-note-btn"
               >
-                <${Icon} name="plus" size=${15} />
+                <${Icon} name="plus" size=${18} />
                 <span>Add Note</span>
               </${Button}>
             </form>
           </${CardContent}>
         </${Card}>
 
-        <!-- Filterable Notes Workbench -->
+        <!-- Touch Filterable Notes List -->
         <${Card} className="lg:col-span-8">
-          <div className="p-4 border-b border-[var(--border-color)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 border-b border-[var(--border-color)] space-y-3">
             <${SegmentedTabs}
               value=${filterTab}
               onChange=${setFilterTab}
@@ -240,18 +245,18 @@ export function NotesPage() {
               ]}
             />
 
-            <div className="relative w-full sm:w-56">
+            <div className="relative">
               <${Icon}
                 name="search"
-                size=${14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
+                size=${18}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
               />
               <${Input}
                 value=${searchQuery}
                 onChange=${setSearchQuery}
-                placeholder="Filter notes..."
+                placeholder="Search local notes..."
                 aria-label="Filter notes"
-                className="pl-8 min-h-[36px] text-xs"
+                className="pl-11"
               />
             </div>
           </div>
@@ -263,10 +268,10 @@ export function NotesPage() {
                     ${[0, 1, 2].map(
                       (i) => html`
                         <div key=${i} className="flex items-start gap-3">
-                          <${Skeleton} className="w-5 h-5 shrink-0 mt-0.5" />
+                          <${Skeleton} className="w-6 h-6 rounded-lg shrink-0 mt-1" />
                           <div className="flex-1 space-y-2">
                             <${Skeleton} className="h-4 w-2/5" />
-                            <${Skeleton} className="h-3 w-4/5" />
+                            <${Skeleton} className="h-3.5 w-4/5" />
                           </div>
                         </div>
                       `
@@ -275,24 +280,24 @@ export function NotesPage() {
                 `
               : notesState.notes.length === 0
                 ? html`
-                    <div className="px-6 py-14 text-center space-y-2">
-                      <p className="text-sm font-medium text-[var(--text-primary)]">
+                    <div className="px-5 py-12 text-center space-y-2">
+                      <p className="text-base font-semibold text-[var(--text-primary)]">
                         Your local workspace is empty
                       </p>
-                      <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
-                        Create a note in the composer on the left. Try toggling offline mode to verify IndexedDB persistence.
+                      <p className="text-sm text-[var(--text-muted)] max-w-sm mx-auto">
+                        Add your first note using the composer. Try switching offline to verify IndexedDB persistence.
                       </p>
                     </div>
                   `
                 : filteredNotes.length === 0
                   ? html`
-                      <div className="px-6 py-12 text-center space-y-3">
-                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                      <div className="px-5 py-12 text-center space-y-3">
+                        <p className="text-base font-semibold text-[var(--text-primary)]">
                           No notes match the current filter
                         </p>
                         <${Button}
                           variant="outline"
-                          size="sm"
+                          size="md"
                           onClick=${() => {
                             setFilterTab('all');
                             setSearchQuery('');
@@ -306,25 +311,29 @@ export function NotesPage() {
                       (note) => html`
                         <article
                           key=${note.id}
-                          className="px-5 py-4 flex items-start justify-between gap-4 hover:bg-[var(--bg-subtle)]/40 transition-colors"
+                          className="px-3 sm:px-4 py-3.5 flex items-start justify-between gap-2 transition-colors active:bg-[var(--bg-subtle)]/60 hover:bg-[var(--bg-subtle)]/40"
                         >
-                          <div className="flex items-start gap-3.5 min-w-0">
+                          <div className="flex items-start gap-1.5 min-w-0 flex-1">
                             <button
                               type="button"
-                              className=${`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
-                                note.completed
-                                  ? 'bg-[var(--action-primary)] border-[var(--action-primary)] text-[var(--action-primary-contrast)]'
-                                  : 'border-[var(--border-strong)] bg-transparent hover:border-[var(--color-primary)]'
-                              }`}
+                              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mt-1.5 rounded-xl shrink-0 cursor-pointer active:scale-[0.94] transition-transform"
                               aria-label=${note.completed ? 'Mark incomplete' : 'Mark complete'}
                               onClick=${() => void notesCtrl.toggleNote(note.id)}
                             >
-                              ${note.completed && html`<${Icon} name="check" size=${12} />`}
+                              <span
+                                className=${`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-colors ${
+                                  note.completed
+                                    ? 'bg-[var(--action-primary)] border-[var(--action-primary)] text-[var(--action-primary-contrast)]'
+                                    : 'border-[var(--border-strong)] bg-transparent'
+                                }`}
+                              >
+                                ${note.completed && html`<${Icon} name="check" size=${14} />`}
+                              </span>
                             </button>
 
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1 pt-0.5">
                               <h3
-                                className=${`text-sm font-semibold leading-snug ${
+                                className=${`text-base font-semibold leading-snug ${
                                   note.completed
                                     ? 'line-through text-[var(--text-muted)]'
                                     : 'text-[var(--text-primary)]'
@@ -343,32 +352,34 @@ export function NotesPage() {
                                 ${note.pendingSync &&
                                 html`
                                   <span aria-hidden="true">·</span>
-                                  <span className="font-medium text-[var(--color-warning)]">Pending sync</span>
+                                  <span className="font-semibold text-[var(--color-warning)]">
+                                    Pending sync
+                                  </span>
                                 `}
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1 shrink-0">
+                          <div className="flex items-center gap-1 shrink-0 -mt-1">
                             <${Button}
                               variant="ghost"
                               size="icon"
                               aria-label="Edit note"
-                              onClick=${() => openEditDialog(note)}
+                              onClick=${() => openEditSheet(note)}
                             >
-                              <${Icon} name="edit" size=${15} />
+                              <${Icon} name="edit" size=${18} />
                             </${Button}>
                             <${Button}
                               variant="ghost"
                               size="icon"
                               aria-label="Delete note"
-                              className="hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]"
+                              className="text-[var(--text-muted)] active:text-[var(--color-danger)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]"
                               onClick=${async () => {
                                 await notesCtrl.deleteNote(note.id);
                                 toastCtrl.info('Note deleted');
                               }}
                             >
-                              <${Icon} name="trash" size=${15} />
+                              <${Icon} name="trash" size=${18} />
                             </${Button}>
                           </div>
                         </article>
@@ -378,14 +389,36 @@ export function NotesPage() {
         </${Card}>
       </div>
 
-      <!-- Edit Note Dialog -->
-      <${Dialog}
+      <!-- Touch Bottom Sheet for Editing Notes -->
+      <${BottomSheet}
         open=${Boolean(editingNote)}
         onClose=${() => setEditingNote(null)}
         title="Edit Note"
-        description="Changes save locally to IndexedDB immediately and queue for sync."
+        description="Updates save to IndexedDB immediately and queue for sync."
+        data-testid="edit-note-sheet"
+        footer=${html`
+          <div className="grid grid-cols-2 gap-3">
+            <${Button}
+              variant="outline"
+              size="lg"
+              className="w-full"
+              onClick=${() => setEditingNote(null)}
+            >
+              Cancel
+            </${Button}>
+            <${Button}
+              variant="primary"
+              size="lg"
+              className="w-full"
+              disabled=${!editTitle.trim()}
+              onClick=${() => void saveEditedNote()}
+            >
+              Save Changes
+            </${Button}>
+          </div>
+        `}
       >
-        <form className="space-y-4" onSubmit=${handleEditSave}>
+        <form className="space-y-4" onSubmit=${handleEditSubmit}>
           <div className="space-y-1.5">
             <${Label} htmlFor="edit-note-title">Title</${Label}>
             <${Input}
@@ -406,16 +439,8 @@ export function NotesPage() {
               maxLength=${cfg.config.limits.maxNoteBodyLength}
             />
           </div>
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <${Button} variant="outline" onClick=${() => setEditingNote(null)}>
-              Cancel
-            </${Button}>
-            <${Button} type="submit" variant="primary">
-              Save Changes
-            </${Button}>
-          </div>
         </form>
-      </${Dialog}>
+      </${BottomSheet}>
     </div>
   `;
 }

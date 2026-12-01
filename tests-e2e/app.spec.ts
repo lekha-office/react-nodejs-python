@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
-  test('renders all routes via History API, toggles theme, and creates offline notes', async ({
+  test('renders touch-first routes, Quick Actions BottomSheet, theme modes, and offline notes', async ({
     page,
     context,
   }) => {
@@ -21,22 +21,22 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('React PWA Boilerplate');
     await expect(page.getByTestId('network-status')).toContainText('Online');
+    await expect(page.getByTestId('bottom-tab-bar')).toBeVisible();
 
-    // Command Palette opens, filters, and navigates cleanly
-    await page.getByTestId('command-palette-trigger').click();
-    await expect(page.getByTestId('command-palette')).toBeVisible();
-    await page.getByTestId('command-palette-input').fill('Diagnostics');
-    await page.keyboard.press('Enter');
+    // Quick Actions BottomSheet opens and navigates cleanly
+    await page.getByTestId('quick-actions-btn').click();
+    await expect(page.getByTestId('quick-actions-sheet')).toBeVisible();
+    await page.getByRole('button', { name: /Open PWA Diagnostics Lab/ }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'PWA & Offline Diagnostics Lab'
     );
 
-    // Switch diagnostics tabs cleanly
+    // Switch swipeable diagnostics tabs cleanly
     await page.getByRole('tab', { name: 'Health Probe' }).click();
     await expect(page.getByText('Server Health Probe')).toBeVisible();
 
-    // Client-side navigation to Settings and theme switching (cards + switch)
-    await page.getByRole('link', { name: 'Settings' }).first().click();
+    // Bottom Tab Bar navigation to Settings and theme switching (cards + large tactile switch)
+    await page.getByTestId('bottom-tab-bar').getByRole('link', { name: 'Settings' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Settings');
     await page.getByTestId('theme-dark-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -46,8 +46,8 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await expect(page.getByTestId('theme-switch')).toHaveAttribute('aria-checked', 'false');
 
-    // Client-side navigation to Offline Notes demo
-    await page.getByRole('link', { name: 'Offline Notes' }).first().click();
+    // Bottom Tab Bar navigation to Offline Notes
+    await page.getByTestId('bottom-tab-bar').getByRole('link', { name: 'Offline Notes' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Offline-First Notes');
 
     // Simulate going offline
@@ -64,13 +64,14 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
     await expect(page.getByText('Created While Offline')).toBeVisible();
     await expect(page.getByTestId('pending-sync-badge')).toContainText('1 pending sync');
 
-    // Edit note via accessible Dialog primitive
+    // Edit note via touch BottomSheet
     await page.getByRole('button', { name: 'Edit note' }).first().click();
+    await expect(page.getByTestId('edit-note-sheet')).toBeVisible();
     await page.locator('#edit-note-title').fill('Edited While Offline');
     await page.getByRole('button', { name: 'Save Changes' }).click();
     await expect(page.getByText('Edited While Offline')).toBeVisible();
 
-    // Filter notes with SegmentedTabs
+    // Filter notes with swipeable SegmentedTabs
     await page.getByRole('tab', { name: /Pending/ }).click();
     await expect(page.getByText('Edited While Offline')).toBeVisible();
     await page.getByRole('tab', { name: /All/ }).click();
@@ -92,6 +93,59 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
 
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
+  });
+
+  test('enforces mobile touchscreen ergonomics (>= 44px targets, <= 15% sticky chrome, no overflow)', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+
+    try {
+      await page.goto('/');
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('React PWA Boilerplate');
+
+      // Verify zero horizontal overflow on 390px mobile viewport
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      );
+      expect(hasOverflow).toBe(false);
+
+      // Verify aggregate sticky top bar + bottom tab bar <= 15% of 844px mobile viewport
+      const headerBox = await page.locator('header').boundingBox();
+      const tabBarBox = await page.getByTestId('bottom-tab-bar').boundingBox();
+      expect(headerBox).not.toBeNull();
+      expect(tabBarBox).not.toBeNull();
+      const aggregateStickyHeight = (headerBox?.height || 0) + (tabBarBox?.height || 0);
+      expect(aggregateStickyHeight).toBeLessThanOrEqual(844 * 0.15);
+
+      // Verify Quick Actions button and Bottom Tab links meet >= 44px touch target height
+      const quickActionsBox = await page.getByTestId('quick-actions-btn').boundingBox();
+      expect(quickActionsBox?.height || 0).toBeGreaterThanOrEqual(44);
+      expect(quickActionsBox?.width || 0).toBeGreaterThanOrEqual(44);
+
+      const tabLinks = page.getByTestId('bottom-tab-bar').getByRole('link');
+      const tabCount = await tabLinks.count();
+      expect(tabCount).toBe(4);
+      for (let i = 0; i < tabCount; i++) {
+        const box = await tabLinks.nth(i).boundingBox();
+        expect(box?.height || 0).toBeGreaterThanOrEqual(44);
+      }
+
+      // Verify primary inputs and Add Note CTA on /notes meet >= 48px touch height
+      await tabLinks.nth(1).tap();
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Offline-First Notes');
+      const titleInputBox = await page.locator('#note-title').boundingBox();
+      const addBtnBox = await page.getByTestId('add-note-btn').boundingBox();
+      expect(titleInputBox?.height || 0).toBeGreaterThanOrEqual(48);
+      expect(addBtnBox?.height || 0).toBeGreaterThanOrEqual(48);
+    } finally {
+      await context.close();
+    }
   });
 
   test('serves manifest, service worker, vendor ESM, shared ESM, and /app-config headers', async ({

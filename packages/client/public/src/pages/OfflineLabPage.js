@@ -98,14 +98,32 @@ export function OfflineLabPage() {
 
   /** @type {import('../lib/components/ui/DataTable.js').KeyValueRow[]} */
   const storageRows = [
-    { label: 'Service Worker', value: pwa.swStatus, mono: true, tone: pwa.swStatus === 'active' ? 'success' : 'default' },
-    { label: 'Network Connectivity', value: pwa.isOnline ? 'Online' : 'Offline', tone: pwa.isOnline ? 'success' : 'warning' },
-    { label: 'CacheStorage Buckets', value: cacheNames.length > 0 ? cacheNames.join(', ') : 'None', mono: true },
-    { label: 'IndexedDB Notes', value: idbCounts.notes, mono: true },
-    { label: 'Pending Sync Queue', value: idbCounts.syncQueue, mono: true, tone: idbCounts.syncQueue > 0 ? 'warning' : 'success' },
-    { label: 'IndexedDB Cache Entries', value: idbCounts.cacheEntries, mono: true },
     {
-      label: 'Origin Private File System (OPFS)',
+      label: 'Service Worker',
+      value: pwa.swStatus,
+      mono: true,
+      tone: pwa.swStatus === 'active' ? 'success' : 'default',
+    },
+    {
+      label: 'Network',
+      value: pwa.isOnline ? 'Online' : 'Offline',
+      tone: pwa.isOnline ? 'success' : 'warning',
+    },
+    {
+      label: 'CacheStorage Buckets',
+      value: cacheNames.length > 0 ? cacheNames.join(', ') : 'None',
+      mono: true,
+    },
+    { label: 'IndexedDB Notes', value: idbCounts.notes, mono: true },
+    {
+      label: 'Pending Sync Queue',
+      value: idbCounts.syncQueue,
+      mono: true,
+      tone: idbCounts.syncQueue > 0 ? 'warning' : 'success',
+    },
+    { label: 'Cache Entries', value: idbCounts.cacheEntries, mono: true },
+    {
+      label: 'OPFS Support',
       value: opfsInfo.supported ? `Supported (${opfsInfo.fileCount} files)` : 'Unavailable',
       mono: true,
     },
@@ -117,15 +135,15 @@ export function OfflineLabPage() {
     { label: 'Environment', value: cfg.config.appEnv, mono: true },
     { label: 'Version', value: cfg.config.version, mono: true },
     { label: 'API Base URL', value: cfg.config.apiBaseUrl, mono: true },
-    { label: 'Max Note Title Length', value: cfg.config.limits.maxNoteTitleLength, mono: true },
-    { label: 'Max Note Body Length', value: cfg.config.limits.maxNoteBodyLength, mono: true },
+    { label: 'Max Title Length', value: cfg.config.limits.maxNoteTitleLength, mono: true },
+    { label: 'Max Body Length', value: cfg.config.limits.maxNoteBodyLength, mono: true },
     { label: 'Sync Batch Limit', value: cfg.config.limits.syncBatchMaxLimit, mono: true },
   ];
 
   return html`
-    <div className="space-y-6">
-      <!-- Header -->
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--border-color)]">
+    <div className="space-y-5">
+      <!-- Touch Header -->
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-color)]">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             PWA & Offline Diagnostics Lab
@@ -135,21 +153,27 @@ export function OfflineLabPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 shrink-0">
           <${Button}
             variant="outline"
-            size="sm"
+            size="md"
+            className="w-full sm:w-auto"
             onClick=${async () => {
               await inspectStorage();
               await checkHealth();
               toastCtrl.info('Diagnostics refreshed');
             }}
           >
-            <${Icon} name="sync" size=${14} />
+            <${Icon} name="sync" size=${16} />
             <span>Refresh All</span>
           </${Button}>
-          <${Button} variant="primary" size="sm" onClick=${() => void copyDiagnostics()}>
-            <${Icon} name=${copied ? 'check' : 'copy'} size=${14} />
+          <${Button}
+            variant="primary"
+            size="md"
+            className="w-full sm:w-auto"
+            onClick=${() => void copyDiagnostics()}
+          >
+            <${Icon} name=${copied ? 'check' : 'copy'} size=${16} />
             <span>${copied ? 'Copied' : 'Copy JSON'}</span>
           </${Button}>
         </div>
@@ -176,11 +200,12 @@ export function OfflineLabPage() {
                 Live telemetry from CacheStorage, Dexie IndexedDB, and OPFS
               </${CardDescription}>
             </div>
-            <${Button} variant="outline" size="sm" onClick=${() => void inspectStorage()}>
-              Refresh Stats
+            <${Button} variant="outline" size="md" onClick=${() => void inspectStorage()}>
+              <${Icon} name="sync" size=${16} />
+              <span>Refresh Stats</span>
             </${Button}>
           </${CardHeader}>
-          <${CardContent} className="py-3">
+          <${CardContent} className="py-2">
             <${DataTable} rows=${storageRows} ariaLabel="Storage and service worker telemetry" />
           </${CardContent}>
         </${Card}>
@@ -197,26 +222,26 @@ export function OfflineLabPage() {
                 ${healthLatencyMs !== null ? ` · Last response in ${healthLatencyMs} ms` : ''}
               </${CardDescription}>
             </div>
-            <${Button} variant="outline" size="sm" onClick=${() => void checkHealth()}>
-              <${Icon} name="activity" size=${14} />
+            <${Button} variant="outline" size="md" onClick=${() => void checkHealth()}>
+              <${Icon} name="activity" size=${16} />
               <span>Ping /api/health</span>
             </${Button}>
           </${CardHeader}>
           <${CardContent}>
-            <pre className="p-4 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${healthJson}</pre>
+            <pre className="p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${healthJson}</pre>
           </${CardContent}>
         </${Card}>
       `}
 
       ${activeTab === 'config' &&
       html`
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           <${Card} className="lg:col-span-6">
             <${CardHeader}>
               <${CardTitle}>Allowlisted Parameters</${CardTitle}>
               <${CardDescription}>Loaded from <code>GET /app-config</code> (${cfg.source})</${CardDescription}>
             </${CardHeader}>
-            <${CardContent} className="py-3">
+            <${CardContent} className="py-2">
               <${DataTable} rows=${configRows} ariaLabel="Allowlisted public config" />
             </${CardContent}>
           </${Card}>
@@ -229,7 +254,7 @@ export function OfflineLabPage() {
               </div>
               <${Button}
                 variant="outline"
-                size="sm"
+                size="md"
                 onClick=${async () => {
                   await configCtrl.load(true);
                   toastCtrl.success('Config reloaded from server');
@@ -239,7 +264,7 @@ export function OfflineLabPage() {
               </${Button}>
             </${CardHeader}>
             <${CardContent} className="flex-1">
-              <pre className="p-4 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${JSON.stringify(cfg.config, null, 2)}</pre>
+              <pre className="p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${JSON.stringify(cfg.config, null, 2)}</pre>
             </${CardContent}>
           </${Card}>
         </div>

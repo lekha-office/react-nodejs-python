@@ -1,7 +1,7 @@
 // @ts-check
 /// <reference lib="webworker" />
 
-const CACHE_VERSION = 'react-esm-v2';
+const CACHE_VERSION = 'react-esm-v3';
 const STATIC_CACHE = `bp-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `bp-runtime-${CACHE_VERSION}`;
 const CONFIG_CACHE = 'bp-config-v1';
@@ -59,12 +59,14 @@ const PRECACHE_URLS = [
   '/src/lib/components/ui/Card.js',
   '/src/lib/components/ui/Input.js',
   '/src/lib/components/ui/Tabs.js',
-  '/src/lib/components/ui/Dialog.js',
+  '/src/lib/components/ui/BottomSheet.js',
+  '/src/lib/components/ui/TouchRow.js',
+  '/src/lib/components/ui/StatRing.js',
+  '/src/lib/components/ui/QuickActionsSheet.js',
   '/src/lib/components/ui/Switch.js',
   '/src/lib/components/ui/Skeleton.js',
   '/src/lib/components/ui/DataTable.js',
   '/src/lib/components/ui/Toast.js',
-  '/src/lib/components/ui/CommandPalette.js',
   '/src/pages/HomePage.js',
   '/src/pages/NotesPage.js',
   '/src/pages/OfflineLabPage.js',

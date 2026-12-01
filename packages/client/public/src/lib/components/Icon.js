@@ -2,7 +2,7 @@
 import { html } from '../html.js';
 
 /**
- * @typedef {'home' | 'notes' | 'lab' | 'settings' | 'sun' | 'moon' | 'wifi' | 'wifi-off' | 'sync' | 'plus' | 'trash' | 'check' | 'download' | 'login' | 'logout' | 'x' | 'search' | 'command' | 'chevron-right' | 'panel-left' | 'menu' | 'copy' | 'edit' | 'eye' | 'eye-off' | 'database' | 'hard-drive' | 'shield' | 'activity' | 'sliders' | 'user' | 'arrow-right' | 'alert-circle' | 'check-circle' | 'info' | 'react-mark' | 'file-text' | 'folder'} IconName
+ * @typedef {'home' | 'notes' | 'lab' | 'settings' | 'sun' | 'moon' | 'wifi' | 'wifi-off' | 'sync' | 'plus' | 'trash' | 'check' | 'download' | 'login' | 'logout' | 'x' | 'search' | 'command' | 'chevron-right' | 'panel-left' | 'menu' | 'copy' | 'edit' | 'eye' | 'eye-off' | 'database' | 'hard-drive' | 'shield' | 'activity' | 'sliders' | 'user' | 'arrow-right' | 'arrow-left' | 'more-horizontal' | 'alert-circle' | 'check-circle' | 'info' | 'react-mark' | 'file-text' | 'folder'} IconName
  */
 
 /**
@@ -228,6 +228,17 @@ export function Icon({ name, size = 18, className = '' }) {
         return html`
           <path d="M5 12h14" />
           <path d="m12 5 7 7-7 7" />
+        `;
+      case 'arrow-left':
+        return html`
+          <path d="m12 19-7-7 7-7" />
+          <path d="M19 12H5" />
+        `;
+      case 'more-horizontal':
+        return html`
+          <circle cx="12" cy="12" r="1.25" fill="currentColor" />
+          <circle cx="19" cy="12" r="1.25" fill="currentColor" />
+          <circle cx="5" cy="12" r="1.25" fill="currentColor" />
         `;
       case 'alert-circle':
         return html`

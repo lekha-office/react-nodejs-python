@@ -20,38 +20,32 @@ const TONE_CLASS = {
 };
 
 /**
- * High-density TanStack-inspired key-value data table with tabular figures
- * and subtle hairline row dividers (compact 40px rows).
+ * Touchscreen-friendly key-value specification list with generous >= 48px row height
+ * and right-aligned tabular figures.
  * @param {{ rows: KeyValueRow[]; ariaLabel?: string }} props
  */
-export function DataTable({ rows, ariaLabel = 'Data table' }) {
+export function DataTable({ rows, ariaLabel = 'Data list' }) {
   return html`
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm border-collapse" aria-label=${ariaLabel}>
-        <tbody className="divide-y divide-[var(--border-color)]">
-          ${rows.map(
-            (row) => html`
-              <tr key=${row.label} className="transition-colors hover:bg-[var(--bg-subtle)]/60">
-                <th
-                  scope="row"
-                  className="py-2.5 pr-4 text-left font-normal text-[var(--text-muted)] whitespace-nowrap"
-                >
-                  ${row.label}
-                </th>
-                <td
-                  className=${`py-2.5 pl-4 text-right font-medium tabular-nums break-words ${
-                    row.mono ? 'font-mono text-xs' : ''
-                  } ${TONE_CLASS[row.tone || 'default']}`}
-                >
-                  <span>${row.value}</span>
-                  ${row.hint &&
-                  html`<span className="ml-2 text-xs font-normal text-[var(--text-muted)]">· ${row.hint}</span>`}
-                </td>
-              </tr>
-            `
-          )}
-        </tbody>
-      </table>
-    </div>
+    <dl className="divide-y divide-[var(--border-color)] text-sm" aria-label=${ariaLabel}>
+      ${rows.map(
+        (row) => html`
+          <div
+            key=${row.label}
+            className="min-h-[48px] py-3 flex items-center justify-between gap-4"
+          >
+            <dt className="text-[var(--text-muted)] shrink-0">${row.label}</dt>
+            <dd
+              className=${`text-right font-semibold tabular-nums break-words min-w-0 ${
+                row.mono ? 'font-mono text-xs' : 'text-sm'
+              } ${TONE_CLASS[row.tone || 'default']}`}
+            >
+              <span>${row.value}</span>
+              ${row.hint &&
+              html`<span className="ml-1.5 text-xs font-normal text-[var(--text-muted)]">· ${row.hint}</span>`}
+            </dd>
+          </div>
+        `
+      )}
+    </dl>
   `;
 }
