@@ -143,6 +143,50 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
       const addBtnBox = await page.getByTestId('add-note-btn').boundingBox();
       expect(titleInputBox?.height || 0).toBeGreaterThanOrEqual(48);
       expect(addBtnBox?.height || 0).toBeGreaterThanOrEqual(48);
+
+      // Verify Touchscreen Text Selection Policy (unselectable by default, selectable where copy/paste is needed)
+      const selectionPolicy = await page.evaluate(() => {
+        const getUserSelect = (selector: string) => {
+          const el = document.querySelector(selector);
+          return el ? getComputedStyle(el).userSelect : null;
+        };
+        return {
+          body: getUserSelect('body'),
+          heading: getUserSelect('h1'),
+          tabLink: getUserSelect('[data-testid="bottom-tab-bar"] a'),
+          noteTitleInput: getUserSelect('#note-title'),
+          noteBodyTextarea: getUserSelect('#note-content'),
+          infoNotice: getUserSelect('[data-message-type="info"]'),
+        };
+      });
+      expect(selectionPolicy.body).toBe('none');
+      expect(selectionPolicy.heading).toBe('none');
+      expect(selectionPolicy.tabLink).toBe('none');
+      expect(selectionPolicy.noteTitleInput).toBe('text');
+      expect(selectionPolicy.noteBodyTextarea).toBe('text');
+      expect(selectionPolicy.infoNotice).toBe('text');
+
+      // Verify diagnostic output and popup toast message text are selectable while dismiss button stays unselectable
+      await tabLinks.nth(2).tap();
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(
+        'PWA & Offline Diagnostics Lab'
+      );
+      await page.getByRole('tab', { name: 'Health Probe' }).tap();
+      const diagnosticSelect = await page
+        .getByTestId('health-diagnostic-output')
+        .evaluate((el) => getComputedStyle(el).userSelect);
+      expect(diagnosticSelect).toBe('text');
+
+      await page.getByRole('button', { name: 'Refresh All' }).tap();
+      const toastMsg = page.locator('.glass-toast p').first();
+      await expect(toastMsg).toBeVisible();
+      const toastTextSelect = await toastMsg.evaluate((el) => getComputedStyle(el).userSelect);
+      const toastDismissSelect = await page
+        .locator('.glass-toast button')
+        .first()
+        .evaluate((el) => getComputedStyle(el).userSelect);
+      expect(toastTextSelect).toBe('text');
+      expect(toastDismissSelect).toBe('none');
     } finally {
       await context.close();
     }

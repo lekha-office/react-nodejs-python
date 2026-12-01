@@ -200,8 +200,12 @@ export function SettingsPage() {
         </div>
         ${cleared &&
         html`
-          <div className="px-5 py-3 border-t border-[var(--border-color)]">
-            <p className="text-xs font-semibold text-[var(--color-success)]">
+          <div className="px-5 py-3 border-t border-[var(--border-hairline)]">
+            <p
+              role="status"
+              data-message-type="info"
+              className="text-xs font-semibold text-[var(--color-success)]"
+            >
               Local IndexedDB stores cleared.
             </p>
           </div>

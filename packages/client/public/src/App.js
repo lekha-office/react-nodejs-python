@@ -165,6 +165,7 @@ export function App() {
         <div
           className="relative z-10 bg-[var(--color-primary-soft)] backdrop-blur-md border-b border-[var(--border-color)] px-4 sm:px-6 py-3"
           role="status"
+          data-message-type="notification"
         >
           <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-sm">
             <span className="font-semibold text-[var(--text-primary)]">

@@ -39,7 +39,8 @@ export function Toaster() {
           <div
             key=${err.id}
             role="alert"
-            className="glass-toast pointer-events-auto rounded-2xl border-[var(--color-danger)]/40 pl-4 pr-2 py-2 flex items-center gap-3 animate-toast-in"
+            data-message-type="error"
+            className="glass-toast selectable-text pointer-events-auto rounded-2xl border-[var(--color-danger)]/40 pl-4 pr-2 py-2 flex items-center gap-3 animate-toast-in"
           >
             <${Icon} name="alert-circle" size=${18} className="text-[var(--color-danger)] shrink-0" />
             <p className="text-sm font-medium text-[var(--text-primary)] break-words flex-1 min-w-0 py-1">
@@ -63,7 +64,8 @@ export function Toaster() {
           <div
             key=${toast.id}
             role="status"
-            className="glass-toast pointer-events-auto rounded-2xl pl-4 pr-2 py-2 flex items-center gap-3 animate-toast-in"
+            data-message-type="notification"
+            className="glass-toast selectable-text pointer-events-auto rounded-2xl pl-4 pr-2 py-2 flex items-center gap-3 animate-toast-in"
           >
             <${Icon} name=${meta.name} size=${18} className=${`${meta.color} shrink-0`} />
             <div className="min-w-0 flex-1 py-1">

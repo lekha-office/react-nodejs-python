@@ -154,7 +154,11 @@ export function NotesPage() {
 
       ${!auth.isAuthenticated &&
       html`
-        <div className="surface-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div
+          className="surface-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm"
+          role="status"
+          data-message-type="info"
+        >
           <div className="flex items-center gap-2.5 text-[var(--text-secondary)]">
             <${Icon} name="info" size=${18} className="text-[var(--color-primary)] shrink-0" />
             <span>

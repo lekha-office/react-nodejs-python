@@ -83,6 +83,7 @@ export function LoginPage() {
                 <div
                   className="p-3.5 rounded-xl border border-[var(--color-danger)]/30 bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-sm font-medium flex items-center gap-2.5"
                   role="alert"
+                  data-message-type="error"
                 >
                   <${Icon} name="alert-circle" size=${18} className="shrink-0" />
                   <span>${auth.error}</span>

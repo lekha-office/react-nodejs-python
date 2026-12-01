@@ -206,7 +206,9 @@ export function OfflineLabPage() {
             </${Button}>
           </${CardHeader}>
           <${CardContent} className="py-2">
-            <${DataTable} rows=${storageRows} ariaLabel="Storage and service worker telemetry" />
+            <div data-message-type="diagnostic">
+              <${DataTable} rows=${storageRows} ariaLabel="Storage and service worker telemetry" />
+            </div>
           </${CardContent}>
         </${Card}>
       `}
@@ -228,7 +230,11 @@ export function OfflineLabPage() {
             </${Button}>
           </${CardHeader}>
           <${CardContent}>
-            <pre className="glass-track p-4 rounded-2xl font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${healthJson}</pre>
+            <pre
+              data-message-type="diagnostic"
+              data-testid="health-diagnostic-output"
+              className="glass-track p-4 rounded-2xl font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed"
+            >${healthJson}</pre>
           </${CardContent}>
         </${Card}>
       `}
@@ -242,7 +248,9 @@ export function OfflineLabPage() {
               <${CardDescription}>Loaded from <code>GET /app-config</code> (${cfg.source})</${CardDescription}>
             </${CardHeader}>
             <${CardContent} className="py-2">
-              <${DataTable} rows=${configRows} ariaLabel="Allowlisted public config" />
+              <div data-message-type="diagnostic">
+                <${DataTable} rows=${configRows} ariaLabel="Allowlisted public config" />
+              </div>
             </${CardContent}>
           </${Card}>
 
@@ -264,7 +272,10 @@ export function OfflineLabPage() {
               </${Button}>
             </${CardHeader}>
             <${CardContent} className="flex-1">
-              <pre className="glass-track p-4 rounded-2xl font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed">${JSON.stringify(cfg.config, null, 2)}</pre>
+              <pre
+                data-message-type="diagnostic"
+                className="glass-track p-4 rounded-2xl font-mono text-xs text-[var(--text-primary)] overflow-x-auto tabular-nums leading-relaxed"
+              >${JSON.stringify(cfg.config, null, 2)}</pre>
             </${CardContent}>
           </${Card}>
         </div>

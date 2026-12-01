@@ -14,8 +14,9 @@ export function OfflineIndicator() {
 
   return html`
     <div
-      className="border-b border-[var(--border-color)] bg-[var(--color-warning-soft)] text-[var(--color-warning)] px-4 sm:px-8 py-2 text-xs font-medium"
+      className="selectable-text border-b border-[var(--border-hairline)] bg-[var(--color-warning-soft)] backdrop-blur-md text-[var(--color-warning)] px-4 sm:px-6 py-2 text-xs font-medium"
       role="status"
+      data-message-type="warning"
       data-testid="offline-banner"
     >
       <div className="max-w-6xl mx-auto flex items-center gap-2">
