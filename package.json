@@ -34,10 +34,10 @@
     "ci": "CI=true npm run build && CI=true npm run check && CI=true npm run test && CI=true npm run browser-test"
   },
   "devDependencies": {
-    "@playwright/test": "^1.50.1",
-    "concurrently": "^9.1.2",
-    "typescript": "^5.7.3",
-    "vitest": "^3.0.0"
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.0.7",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@types/react": "^19.3.3",
