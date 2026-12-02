@@ -25,7 +25,7 @@ describe('client authFetch & pub/sub controller stores', () => {
     expect(getCsrfToken()).toBeNull();
   });
 
-  it('ThemeCtrl notifies useSyncExternalStore subscribers on toggle', () => {
+  it('ThemeCtrl notifies useSyncExternalStore subscribers on mode and glass preset changes', () => {
     const ctrl = new ThemeCtrl();
     let notifications = 0;
     const unsub = ctrl.subscribe(() => {
@@ -40,6 +40,23 @@ describe('client authFetch & pub/sub controller stores', () => {
     unsub();
     ctrl.toggle();
     expect(notifications).toBe(1);
+
+    let presetNotifications = 0;
+    const unsubPreset = ctrl.presetStore.subscribe(() => {
+      presetNotifications += 1;
+    });
+    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-3d');
+    expect(ctrl.presetLabel).toBe('Glassmorphism 3D');
+
+    ctrl.setPreset('glassmorphism');
+    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism');
+    expect(ctrl.presetLabel).toBe('Glassmorphism');
+    expect(presetNotifications).toBe(1);
+
+    ctrl.togglePreset();
+    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-3d');
+    expect(presetNotifications).toBe(2);
+    unsubPreset();
   });
 
   it('ConfigCtrl initializes with React PWA Boilerplate defaults', () => {

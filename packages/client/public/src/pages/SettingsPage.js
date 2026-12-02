@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { html } from '../lib/html.js';
 import { useStore } from '../lib/store.js';
 import { router } from '../lib/router.js';
-import { themeCtrl } from '../lib/controllers/ThemeCtrl.js';
+import { GLASS_THEME_PRESETS, themeCtrl } from '../lib/controllers/ThemeCtrl.js';
 import { authCtrl } from '../lib/controllers/AuthCtrl.js';
 import { configCtrl } from '../lib/controllers/ConfigCtrl.js';
 import { notesCtrl } from '../lib/controllers/NotesCtrl.js';
@@ -26,6 +26,7 @@ import { TouchRow } from '../lib/components/ui/TouchRow.js';
 
 export function SettingsPage() {
   const theme = useStore(themeCtrl);
+  const glassPreset = useStore(themeCtrl.presetStore);
   const auth = useStore(authCtrl);
   const cfg = useStore(configCtrl);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
@@ -84,7 +85,11 @@ export function SettingsPage() {
             icon=${theme === 'dark' ? 'moon' : 'sun'}
             iconTone="primary"
             title="Dark Mode"
-            subtitle=${theme === 'dark' ? 'Using obsidian liquid glass' : 'Using daylight liquid glass'}
+            subtitle=${
+              theme === 'dark'
+                ? `Dark ${themeCtrl.presetLabel}`
+                : `Light ${themeCtrl.presetLabel}`
+            }
             trailing=${html`
               <${Switch}
                 checked=${theme === 'dark'}
@@ -99,8 +104,95 @@ export function SettingsPage() {
           />
         </div>
 
-        <${CardContent}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <${CardContent} className="space-y-5">
+          <!-- Selectable Multi-Theme Glass Style -->
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
+                Glass Theme
+              </span>
+              <span className="text-xs text-[var(--text-muted)]">
+                9-patch WebP surface style
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" role="radiogroup" aria-label="Glass Theme">
+              ${GLASS_THEME_PRESETS.map((option) => {
+                const active = glassPreset === option.id;
+                const is3d = option.id === 'glassmorphism-3d';
+                const testId = is3d ? 'glass-theme-3d-btn' : 'glass-theme-flat-btn';
+                return html`
+                  <button
+                    key=${option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked=${active}
+                    data-testid=${testId}
+                    onClick=${() => {
+                      themeCtrl.setPreset(option.id);
+                      toastCtrl.info(`${option.label} theme enabled`);
+                    }}
+                    className=${`glass-btn text-left rounded-2xl border-2 p-4 cursor-pointer min-h-[48px] ${
+                      active
+                        ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <!-- Visual depth schematic contrasting Glassmorphism 3D vs flatter Glassmorphism -->
+                    <div
+                      className=${`rounded-xl border p-3 mb-3 ${
+                        theme === 'dark'
+                          ? 'border-white/15 bg-gradient-to-br from-slate-950 via-sky-950/70 to-indigo-950'
+                          : 'border-white/80 bg-gradient-to-br from-sky-100 via-slate-100 to-indigo-100'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <div
+                        className=${`rounded-xl p-2.5 space-y-1.5 border ${
+                          is3d
+                            ? theme === 'dark'
+                              ? 'border-white/30 bg-gradient-to-b from-white/15 via-slate-900/75 to-sky-900/35 shadow-[0_10px_22px_-6px_rgba(0,0,0,0.75),inset_0_1.5px_0_rgba(255,255,255,0.34)]'
+                              : 'border-white bg-gradient-to-b from-white/95 via-white/75 to-sky-100/80 shadow-[0_10px_22px_-6px_rgba(15,23,42,0.22),inset_0_1.5px_0_rgba(255,255,255,1)]'
+                            : theme === 'dark'
+                              ? 'border-white/15 bg-slate-900/78 shadow-[0_3px_8px_-3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                              : 'border-white/70 bg-white/80 shadow-[0_3px_8px_-3px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.5)]'
+                        }`}
+                      >
+                        <div
+                          className=${`w-2/3 h-2 rounded-full ${
+                            theme === 'dark' ? 'bg-slate-100' : 'bg-slate-800'
+                          }`}
+                        ></div>
+                        <div
+                          className=${`w-full h-1.5 rounded-full ${
+                            theme === 'dark' ? 'bg-slate-600' : 'bg-slate-300'
+                          }`}
+                        ></div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 min-h-[24px]">
+                      <span className="text-sm font-semibold text-[var(--text-primary)]">
+                        ${option.label}
+                      </span>
+                      ${active &&
+                      html`<span className="text-xs font-semibold text-[var(--color-primary)]">Active</span>`}
+                    </div>
+                    <p className="text-xs text-[var(--text-muted)] mt-1 leading-snug">
+                      ${option.description}
+                    </p>
+                  </button>
+                `;
+              })}
+            </div>
+          </div>
+
+          <!-- Light / Dark Color Mode -->
+          <div className="space-y-2.5 pt-2 border-t border-[var(--border-hairline)]">
+            <span className="block text-sm font-semibold text-[var(--text-primary)]">
+              Color Mode
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <button
               type="button"
               onClick=${() => {
@@ -168,6 +260,7 @@ export function SettingsPage() {
                 html`<span className="text-xs font-semibold text-[var(--color-primary)]">Active</span>`}
               </div>
             </button>
+            </div>
           </div>
         </${CardContent}>
       </${Card}>

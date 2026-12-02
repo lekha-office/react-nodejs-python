@@ -1,7 +1,7 @@
 // @ts-check
 /// <reference lib="webworker" />
 
-const CACHE_VERSION = 'react-esm-v8';
+const CACHE_VERSION = 'react-esm-v9';
 const STATIC_CACHE = `bp-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `bp-runtime-${CACHE_VERSION}`;
 const CONFIG_CACHE = 'bp-config-v1';
@@ -29,6 +29,18 @@ const PRECACHE_URLS = [
   '/assets/glass/control-dark.webp?v=2',
   '/assets/glass/well-light.webp?v=2',
   '/assets/glass/well-dark.webp?v=2',
+  '/assets/glass-flat/card-light.webp?v=2',
+  '/assets/glass-flat/card-dark.webp?v=2',
+  '/assets/glass-flat/chrome-top-light.webp?v=2',
+  '/assets/glass-flat/chrome-top-dark.webp?v=2',
+  '/assets/glass-flat/chrome-bottom-light.webp?v=2',
+  '/assets/glass-flat/chrome-bottom-dark.webp?v=2',
+  '/assets/glass-flat/sheet-light.webp?v=2',
+  '/assets/glass-flat/sheet-dark.webp?v=2',
+  '/assets/glass-flat/control-light.webp?v=2',
+  '/assets/glass-flat/control-dark.webp?v=2',
+  '/assets/glass-flat/well-light.webp?v=2',
+  '/assets/glass-flat/well-dark.webp?v=2',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',

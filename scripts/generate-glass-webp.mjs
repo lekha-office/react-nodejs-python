@@ -4,7 +4,9 @@
  * Liquid Glass sprites (@3x HiDPI) and pre-baked atmospheric backdrop WebP
  * textures (1280x1280 Float64 gradient math + 8x8 Bayer ordered dithering).
  *
- * Output: packages/client/public/assets/glass/*.webp
+ * Outputs:
+ *   - packages/client/public/assets/glass/*.webp       ("Glassmorphism 3D" — full bevel & depth)
+ *   - packages/client/public/assets/glass-flat/*.webp  ("Glassmorphism" — flatter look, half highlight/shadow spread & depth)
  */
 import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
@@ -14,10 +16,11 @@ import { chromium } from '@playwright/test';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const OUT_DIR = path.resolve(__dirname, '../packages/client/public/assets/glass');
+const PUBLIC_ASSETS_DIR = path.resolve(__dirname, '../packages/client/public/assets');
 
 async function main() {
-  await fs.mkdir(OUT_DIR, { recursive: true });
+  await fs.mkdir(path.join(PUBLIC_ASSETS_DIR, 'glass'), { recursive: true });
+  await fs.mkdir(path.join(PUBLIC_ASSETS_DIR, 'glass-flat'), { recursive: true });
 
   const fallbackChromium = '/ms-playwright/chrome-headless-shell-linux64/chrome-headless-shell';
   const executablePath = fsSync.existsSync(chromium.executablePath())
@@ -37,7 +40,7 @@ async function main() {
     /** @type {Record<string, string>} */
     const encodedAssets = await page.evaluate(() => {
       // Standard 8x8 Bayer ordered dithering matrix (values 0..63) for silky-smooth
-      // Float64 -> Uint8 gradient quantization with zero banding and high WebP compressibility.
+      // Float64 -> Uint8 gradient quantization with zero banding.
       const BAYER_8X8 = [
         [0, 32, 8, 40, 2, 34, 10, 42],
         [48, 16, 56, 24, 50, 18, 58, 26],
@@ -125,7 +128,6 @@ async function main() {
 
       /**
        * Signed distance function (in pixels) for a rounded rectangle with independent top/bottom radii.
-       * Negative = inside, 0 = boundary, Positive = outside.
        * @param {number} px
        * @param {number} py
        * @param {number} x
@@ -155,11 +157,11 @@ async function main() {
        * @param {number} dstR
        * @param {number} dstG
        * @param {number} dstB
-       * @param {number} dstA (0..1)
+       * @param {number} dstA
        * @param {number} srcR
        * @param {number} srcG
        * @param {number} srcB
-       * @param {number} srcA (0..1)
+       * @param {number} srcA
        * @returns {[number, number, number, number]}
        */
       function overRGBA(dstR, dstG, dstB, dstA, srcR, srcG, srcB, srcA) {
@@ -176,7 +178,7 @@ async function main() {
 
       /**
        * 1. High-resolution (1280x1280) Float64-evaluated, 8x8 Bayer-dithered,
-       * lossless WebP atmospheric light field (zero banding, zero VP8 blotchiness).
+       * lossless WebP atmospheric light field (shared across glass themes).
        * @param {'light' | 'dark'} mode
        */
       function renderAtmosphericCanvas(mode) {
@@ -214,7 +216,6 @@ async function main() {
                 { x: 0.74, y: 0.68, r: 0.42, rgb: [56, 189, 248], peak: 0.09 },
               ];
 
-        // Unit direction vector for 165-degree diagonal base gradient
         const invSize = 1 / size;
         const gx = 0.258819;
         const gy = 0.965926;
@@ -228,14 +229,12 @@ async function main() {
             const proj = Math.max(0, Math.min(1, (nx * gx + ny * gy) / (gx + gy)));
             let [r, g, b] = sampleStopsRGB(baseStops, proj);
 
-            // Accumulate smooth Gaussian-squared radial orbs directly in Float64
             for (let k = 0; k < orbs.length; k++) {
               const orb = orbs[k];
               const dx = nx - orb.x;
               const dy = ny - orb.y;
               const distNorm = Math.hypot(dx, dy) / orb.r;
               if (distNorm < 1.0) {
-                // Smooth C2 cubic-Gaussian falloff (zero circular edge ring)
                 const falloff = Math.pow(1 - distNorm * distNorm, 2.2);
                 const a = orb.peak * falloff;
                 r = r + (orb.rgb[0] - r) * a;
@@ -244,7 +243,6 @@ async function main() {
               }
             }
 
-            // 8x8 Ordered Bayer dither right at Float64 -> Uint8 quantization
             const dither = (bayerRow[x & 7] + 0.5) / 64.0 - 0.5;
             data[idx++] = quantizeDither(r, dither);
             data[idx++] = quantizeDither(g, dither);
@@ -254,12 +252,13 @@ async function main() {
         }
 
         ctx.putImageData(img, 0, 0);
-        // Quality 1.0 -> lossless VP8L in Chromium (zero YUV 4:2:0 chroma blotching!)
         return c.toDataURL('image/webp', 1.0);
       }
 
       /**
        * 2. @3x HiDPI Float64-evaluated, Bayer-dithered, lossless WebP 9-patch glass panel
+       * `depthScale = 1.0` -> "Glassmorphism 3D" (full sculpted bevels & specular depth)
+       * `depthScale = 0.5` -> "Glassmorphism" (flatter look, half highlight/shadow spread & depth)
        * @param {{
        *   w: number;
        *   h: number;
@@ -268,13 +267,17 @@ async function main() {
        *   mode: 'light' | 'dark';
        *   fillAlpha: number;
        *   recessed?: boolean;
+       *   depthScale?: number;
        * }} opts
        */
       function renderGlass9Patch(opts) {
-        const { w, h, rTop, rBot, mode, fillAlpha, recessed = false } = opts;
+        const { w, h, rTop, rBot, mode, fillAlpha, recessed = false, depthScale = 1.0 } = opts;
         const { c, ctx } = makeCanvas(w, h);
         const img = ctx.createImageData(w, h);
         const data = img.data;
+
+        const glazeLift = 0.14 * depthScale;
+        const darkGlazeLift = 0.08 * depthScale;
 
         /** @type {Array<[number, [number, number, number, number]]>} */
         const baseStops =
@@ -282,31 +285,38 @@ async function main() {
             ? recessed
               ? [
                   [0.0, [231, 239, 250, fillAlpha]],
-                  [0.55, [241, 246, 253, fillAlpha * 0.96]],
-                  [1.0, [248, 251, 255, fillAlpha * 0.98]],
+                  [0.55, [241, 246, 253, fillAlpha * (1 - 0.04 * depthScale)]],
+                  [1.0, [248, 251, 255, fillAlpha * (1 - 0.02 * depthScale)]],
                 ]
               : [
-                  [0.0, [255, 255, 255, Math.min(0.96, fillAlpha + 0.14)]],
+                  [0.0, [255, 255, 255, Math.min(0.96, fillAlpha + glazeLift)]],
                   [0.42, [250, 253, 255, fillAlpha]],
-                  [0.76, [244, 250, 255, fillAlpha * 0.96]],
-                  [1.0, [226, 243, 254, Math.min(0.94, fillAlpha + 0.04)]],
+                  [0.76, [244, 250, 255, fillAlpha * (1 - 0.04 * depthScale)]],
+                  [1.0, [226, 243, 254, Math.min(0.94, fillAlpha + 0.04 * depthScale)]],
                 ]
             : recessed
               ? [
                   [0.0, [6, 10, 20, fillAlpha]],
-                  [0.6, [10, 16, 30, fillAlpha * 0.95]],
-                  [1.0, [15, 23, 42, fillAlpha * 0.92]],
+                  [0.6, [10, 16, 30, fillAlpha * (1 - 0.05 * depthScale)]],
+                  [1.0, [15, 23, 42, fillAlpha * (1 - 0.08 * depthScale)]],
                 ]
               : [
-                  [0.0, [30, 44, 70, Math.min(0.96, fillAlpha + 0.08)]],
+                  [0.0, [30, 44, 70, Math.min(0.96, fillAlpha + darkGlazeLift)]],
                   [0.36, [17, 26, 44, fillAlpha]],
-                  [0.72, [13, 20, 36, fillAlpha * 0.98]],
-                  [1.0, [16, 32, 54, Math.min(0.95, fillAlpha + 0.04)]],
+                  [0.72, [13, 20, 36, fillAlpha * (1 - 0.02 * depthScale)]],
+                  [1.0, [16, 32, 54, Math.min(0.95, fillAlpha + 0.04 * depthScale)]],
                 ];
 
         const inset = 1.5;
         const boxW = w - inset * 2;
         const boxH = h - inset * 2;
+
+        // Highlight & depression spread scales directly with depthScale (1.0 vs 0.5)
+        const sheenH = Math.min(h * 0.42, 72) * depthScale;
+        const refH = Math.min(h * 0.28, 52) * depthScale;
+        const depH = 34 * depthScale;
+        const innerBevelCenter = 2.6 + 1.9 * depthScale; // 4.5px @3x for 3D vs 3.55px for flat
+        const innerBevelHalfWidth = 2.2 * depthScale;    // 2.2px vs 1.1px (half spread)
 
         let idx = 0;
         for (let y = 0; y < h; y++) {
@@ -317,9 +327,7 @@ async function main() {
             const px = x + 0.5;
             const nx = px / w;
 
-            // Signed distance from the crisp outer glass silhouette (@3x anti-aliased)
             const dist = sdRoundedRect(px, py, inset, inset, boxW, boxH, rTop, rBot);
-            // Smooth 1.25px anti-aliased silhouette coverage
             const coverage = Math.max(0, Math.min(1, 0.5 - dist / 1.25));
             if (coverage <= 0) {
               data[idx++] = 0;
@@ -329,32 +337,25 @@ async function main() {
               continue;
             }
 
-            // Diagonal optical glaze base
             const diagT = Math.max(0, Math.min(1, nx * 0.45 + ny * 0.55));
             let [r, g, b, a] = sampleStopsRGBA(baseStops, diagT);
 
             if (!recessed) {
-              // Top curved liquid-glass optical specular sheen band
-              const sheenH = Math.min(h * 0.42, 72);
-              if (py < sheenH) {
+              if (py < sheenH && sheenH > 0) {
                 const st = py / sheenH;
                 const sAlpha =
-                  (mode === 'light' ? 0.54 : 0.14) * Math.pow(1 - st, 1.8);
+                  (mode === 'light' ? 0.54 : 0.14) * depthScale * Math.pow(1 - st, 1.8);
                 [r, g, b, a] = overRGBA(r, g, b, a, 255, 255, 255, sAlpha);
               }
-              // Bottom refractive cyan/ice edge luminosity
-              const refH = Math.min(h * 0.28, 52);
-              if (py > h - refH) {
+              if (py > h - refH && refH > 0) {
                 const rt = (py - (h - refH)) / refH;
-                const rAlpha = 0.10 * rt * rt;
+                const rAlpha = 0.10 * depthScale * rt * rt;
                 [r, g, b, a] = overRGBA(r, g, b, a, 56, 189, 248, rAlpha);
               }
             } else {
-              // Recessed inner top depression shadow
-              const depH = 34;
-              if (py < depH) {
+              if (py < depH && depH > 0) {
                 const dt = 1 - py / depH;
-                const dAlpha = (mode === 'light' ? 0.09 : 0.40) * dt * dt;
+                const dAlpha = (mode === 'light' ? 0.09 : 0.40) * depthScale * dt * dt;
                 [r, g, b, a] = overRGBA(
                   r,
                   g,
@@ -368,30 +369,32 @@ async function main() {
               }
             }
 
-            // Inner 3D specular bevel lip (3px..6.5px inside boundary at @3x)
-            const innerBand = Math.max(0, 1 - Math.abs(dist + 4.5) / 2.2);
+            // Inner specular bevel lip (spread & depth halved for flat Glassmorphism)
+            const innerBand = Math.max(0, 1 - Math.abs(dist + innerBevelCenter) / innerBevelHalfWidth);
             if (innerBand > 0) {
               let ir = 255;
               let ig = 255;
               let ib = 255;
               let ia = 0;
+              const topCut = 0.40 * (0.5 + 0.5 * depthScale); // 0.40 for 3D, 0.30 for flat
+              const botStart = 1.0 - 0.28 * (0.5 + 0.5 * depthScale); // 0.72 for 3D, 0.79 for flat
               if (recessed) {
                 if (ny < 0.45) {
                   ir = mode === 'light' ? 15 : 0;
                   ig = mode === 'light' ? 23 : 0;
                   ib = mode === 'light' ? 42 : 0;
-                  ia = (mode === 'light' ? 0.10 : 0.36) * (1 - ny / 0.45);
+                  ia = (mode === 'light' ? 0.10 : 0.36) * depthScale * (1 - ny / 0.45);
                 } else if (ny > 0.65) {
-                  ia = (mode === 'light' ? 0.72 : 0.14) * ((ny - 0.65) / 0.35);
+                  ia = (mode === 'light' ? 0.72 : 0.14) * depthScale * ((ny - 0.65) / 0.35);
                 }
               } else {
-                if (ny < 0.40) {
-                  ia = (mode === 'light' ? 0.94 : 0.34) * Math.pow(1 - ny / 0.40, 1.3);
-                } else if (ny > 0.72) {
+                if (ny < topCut) {
+                  ia = (mode === 'light' ? 0.94 : 0.34) * depthScale * Math.pow(1 - ny / topCut, 1.3);
+                } else if (ny > botStart) {
                   ir = mode === 'light' ? 14 : 56;
                   ig = mode === 'light' ? 116 : 189;
                   ib = mode === 'light' ? 144 : 248;
-                  ia = (mode === 'light' ? 0.12 : 0.16) * ((ny - 0.72) / 0.28);
+                  ia = (mode === 'light' ? 0.12 : 0.16) * depthScale * ((ny - botStart) / (1 - botStart));
                 }
               }
               if (ia > 0.002) {
@@ -399,7 +402,7 @@ async function main() {
               }
             }
 
-            // Crisp @3x outer hairline rim (0px..3px inside boundary)
+            // Crisp @3x outer hairline rim (kept clean & legible, slightly subtler sheen when flat)
             const outerBand = Math.max(0, 1 - Math.abs(dist + 1.5) / 1.8);
             if (outerBand > 0) {
               let or = 255;
@@ -411,22 +414,22 @@ async function main() {
                   or = 15;
                   og = 23;
                   ob = 42;
-                  oa = 0.12 * (1 - ny * 0.5);
+                  oa = 0.12 * (0.75 + 0.25 * depthScale) * (1 - ny * 0.5);
                 } else {
                   const rimT = Math.min(1, ny);
                   or = 255 - rimT * 75;
                   og = 255 - rimT * 65;
                   ob = 255 - rimT * 45;
-                  oa = 0.88 - rimT * 0.42;
+                  oa = (0.88 - rimT * 0.42) * (0.65 + 0.35 * depthScale);
                 }
               } else {
                 if (recessed) {
-                  oa = 0.08 + ny * 0.08;
+                  oa = (0.08 + ny * 0.08) * (0.75 + 0.25 * depthScale);
                 } else {
-                  or = 255 - ny * 199;
-                  og = 255 - ny * 66;
-                  ob = 255 - ny * 7;
-                  oa = 0.24 - ny * 0.06;
+                  or = 255 - ny * 199 * depthScale;
+                  og = 255 - ny * 66 * depthScale;
+                  ob = 255 - ny * 7 * depthScale;
+                  oa = (0.24 - ny * 0.06) * (0.65 + 0.35 * depthScale);
                 }
               }
               [r, g, b, a] = overRGBA(r, g, b, a, or, og, ob, oa * outerBand);
@@ -449,8 +452,9 @@ async function main() {
        * 3. @3x HiDPI Float64-evaluated, Bayer-dithered, lossless WebP chrome bar
        * @param {'top' | 'bottom'} edge
        * @param {'light' | 'dark'} mode
+       * @param {number} [depthScale]
        */
-      function renderChromeBar(edge, mode) {
+      function renderChromeBar(edge, mode, depthScale = 1.0) {
         const w = 192;
         const h = edge === 'top' ? 144 : 168;
         const { c, ctx } = makeCanvas(w, h);
@@ -496,14 +500,22 @@ async function main() {
             let b = bb;
             let a = ba;
 
-            // Gentle horizontal refractive luminance shift
             const midGlow = Math.sin(nx * Math.PI);
-            [r, g, b, a] = overRGBA(r, g, b, a, 255, 255, 255, 0.04 * midGlow);
+            [r, g, b, a] = overRGBA(r, g, b, a, 255, 255, 255, 0.04 * depthScale * midGlow);
 
-            // Crisp @3x top/bottom glass rim lines
+            const rimPx = depthScale < 0.75 ? 2 : 3;
             if (edge === 'top') {
-              if (y < 3) {
-                [r, g, b, a] = overRGBA(r, g, b, a, 255, 255, 255, mode === 'light' ? 0.85 : 0.14);
+              if (y < rimPx) {
+                [r, g, b, a] = overRGBA(
+                  r,
+                  g,
+                  b,
+                  a,
+                  255,
+                  255,
+                  255,
+                  (mode === 'light' ? 0.85 : 0.14) * depthScale
+                );
               } else if (y >= h - 3) {
                 [r, g, b, a] = overRGBA(
                   r,
@@ -517,9 +529,18 @@ async function main() {
                 );
               }
             } else {
-              if (y < 3) {
-                [r, g, b, a] = overRGBA(r, g, b, a, 255, 255, 255, mode === 'light' ? 0.96 : 0.28);
-              } else if (y < 6) {
+              if (y < rimPx) {
+                [r, g, b, a] = overRGBA(
+                  r,
+                  g,
+                  b,
+                  a,
+                  255,
+                  255,
+                  255,
+                  (mode === 'light' ? 0.96 : 0.28) * depthScale
+                );
+              } else if (y < rimPx + 3) {
                 [r, g, b, a] = overRGBA(
                   r,
                   g,
@@ -528,7 +549,7 @@ async function main() {
                   mode === 'light' ? 203 : 56,
                   mode === 'light' ? 213 : 189,
                   mode === 'light' ? 225 : 248,
-                  mode === 'light' ? 0.42 : 0.12
+                  (mode === 'light' ? 0.42 : 0.12) * depthScale
                 );
               }
             }
@@ -545,107 +566,114 @@ async function main() {
         return c.toDataURL('image/webp', 1.0);
       }
 
-      /** @type {Record<string, string>} */
-      const out = {
-        // High-res 1280x1280 Float64 + 8x8 Bayer-dithered lossless atmospheric backdrops
-        'canvas-light.webp': renderAtmosphericCanvas('light'),
-        'canvas-dark.webp': renderAtmosphericCanvas('dark'),
+      /**
+       * Generate a full 12-file 9-patch suite for a given folder and depthScale.
+       * @param {string} folder
+       * @param {number} depthScale
+       * @returns {Record<string, string>}
+       */
+      function buildSuite(folder, depthScale) {
+        return {
+          [`${folder}/card-light.webp`]: renderGlass9Patch({
+            w: 192,
+            h: 192,
+            rTop: 60,
+            rBot: 60,
+            mode: 'light',
+            fillAlpha: 0.72,
+            depthScale,
+          }),
+          [`${folder}/card-dark.webp`]: renderGlass9Patch({
+            w: 192,
+            h: 192,
+            rTop: 60,
+            rBot: 60,
+            mode: 'dark',
+            fillAlpha: 0.72,
+            depthScale,
+          }),
+          [`${folder}/chrome-top-light.webp`]: renderChromeBar('top', 'light', depthScale),
+          [`${folder}/chrome-top-dark.webp`]: renderChromeBar('top', 'dark', depthScale),
+          [`${folder}/chrome-bottom-light.webp`]: renderChromeBar('bottom', 'light', depthScale),
+          [`${folder}/chrome-bottom-dark.webp`]: renderChromeBar('bottom', 'dark', depthScale),
+          [`${folder}/sheet-light.webp`]: renderGlass9Patch({
+            w: 240,
+            h: 240,
+            rTop: 84,
+            rBot: 0,
+            mode: 'light',
+            fillAlpha: 0.90,
+            depthScale,
+          }),
+          [`${folder}/sheet-dark.webp`]: renderGlass9Patch({
+            w: 240,
+            h: 240,
+            rTop: 84,
+            rBot: 0,
+            mode: 'dark',
+            fillAlpha: 0.90,
+            depthScale,
+          }),
+          [`${folder}/control-light.webp`]: renderGlass9Patch({
+            w: 144,
+            h: 144,
+            rTop: 48,
+            rBot: 48,
+            mode: 'light',
+            fillAlpha: 0.80,
+            depthScale,
+          }),
+          [`${folder}/control-dark.webp`]: renderGlass9Patch({
+            w: 144,
+            h: 144,
+            rTop: 48,
+            rBot: 48,
+            mode: 'dark',
+            fillAlpha: 0.82,
+            depthScale,
+          }),
+          [`${folder}/well-light.webp`]: renderGlass9Patch({
+            w: 144,
+            h: 144,
+            rTop: 48,
+            rBot: 48,
+            mode: 'light',
+            fillAlpha: 0.72,
+            recessed: true,
+            depthScale,
+          }),
+          [`${folder}/well-dark.webp`]: renderGlass9Patch({
+            w: 144,
+            h: 144,
+            rTop: 48,
+            rBot: 48,
+            mode: 'dark',
+            fillAlpha: 0.72,
+            recessed: true,
+            depthScale,
+          }),
+        };
+      }
 
-        // Cards: 192x192 @3x, 20px logical radius (60px physical), slice 72px (24px logical)
-        'card-light.webp': renderGlass9Patch({
-          w: 192,
-          h: 192,
-          rTop: 60,
-          rBot: 60,
-          mode: 'light',
-          fillAlpha: 0.72,
-        }),
-        'card-dark.webp': renderGlass9Patch({
-          w: 192,
-          h: 192,
-          rTop: 60,
-          rBot: 60,
-          mode: 'dark',
-          fillAlpha: 0.72,
-        }),
-
-        // Top & Bottom sticky chrome bars (@3x)
-        'chrome-top-light.webp': renderChromeBar('top', 'light'),
-        'chrome-top-dark.webp': renderChromeBar('top', 'dark'),
-        'chrome-bottom-light.webp': renderChromeBar('bottom', 'light'),
-        'chrome-bottom-dark.webp': renderChromeBar('bottom', 'dark'),
-
-        // BottomSheet: 240x240 @3x, 28px logical top radius (84px physical), 0px bottom radius
-        'sheet-light.webp': renderGlass9Patch({
-          w: 240,
-          h: 240,
-          rTop: 84,
-          rBot: 0,
-          mode: 'light',
-          fillAlpha: 0.90,
-        }),
-        'sheet-dark.webp': renderGlass9Patch({
-          w: 240,
-          h: 240,
-          rTop: 84,
-          rBot: 0,
-          mode: 'dark',
-          fillAlpha: 0.90,
-        }),
-
-        // Controls (Outline buttons, Toasts, Active Segments): 144x144 @3x, 16px logical radius (48px physical)
-        'control-light.webp': renderGlass9Patch({
-          w: 144,
-          h: 144,
-          rTop: 48,
-          rBot: 48,
-          mode: 'light',
-          fillAlpha: 0.80,
-        }),
-        'control-dark.webp': renderGlass9Patch({
-          w: 144,
-          h: 144,
-          rTop: 48,
-          rBot: 48,
-          mode: 'dark',
-          fillAlpha: 0.82,
-        }),
-
-        // Recessed Wells (Inputs, Textareas, Segmented Tracks): 144x144 @3x, 16px logical radius
-        'well-light.webp': renderGlass9Patch({
-          w: 144,
-          h: 144,
-          rTop: 48,
-          rBot: 48,
-          mode: 'light',
-          fillAlpha: 0.72,
-          recessed: true,
-        }),
-        'well-dark.webp': renderGlass9Patch({
-          w: 144,
-          h: 144,
-          rTop: 48,
-          rBot: 48,
-          mode: 'dark',
-          fillAlpha: 0.72,
-          recessed: true,
-        }),
+      return {
+        'glass/canvas-light.webp': renderAtmosphericCanvas('light'),
+        'glass/canvas-dark.webp': renderAtmosphericCanvas('dark'),
+        ...buildSuite('glass', 1.0),
+        ...buildSuite('glass-flat', 0.5),
       };
-
-      return out;
     });
 
     let totalBytes = 0;
-    for (const [filename, dataUrl] of Object.entries(encodedAssets)) {
+    for (const [relPath, dataUrl] of Object.entries(encodedAssets)) {
       if (!dataUrl.startsWith('data:image/webp;base64,')) {
-        throw new Error(`Expected WebP data URL for ${filename}, got prefix: ${dataUrl.slice(0, 32)}`);
+        throw new Error(`Expected WebP data URL for ${relPath}, got prefix: ${dataUrl.slice(0, 32)}`);
       }
       const buf = Buffer.from(dataUrl.slice('data:image/webp;base64,'.length), 'base64');
       const chunkTag = buf.subarray(12, 16).toString('ascii');
-      await fs.writeFile(path.join(OUT_DIR, filename), buf);
+      await fs.writeFile(path.join(PUBLIC_ASSETS_DIR, relPath), buf);
       totalBytes += buf.length;
       console.log(
-        `  generated ${filename.padEnd(26)} [${chunkTag}] ${(buf.length / 1024).toFixed(2)} KB`
+        `  generated ${relPath.padEnd(36)} [${chunkTag}] ${(buf.length / 1024).toFixed(2)} KB`
       );
     }
     console.log(

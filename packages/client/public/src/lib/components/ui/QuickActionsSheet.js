@@ -18,6 +18,7 @@ import { Switch } from './Switch.js';
  */
 export function QuickActionsSheet({ open, onClose }) {
   const theme = useStore(themeCtrl);
+  const glassPreset = useStore(themeCtrl.presetStore);
   const auth = useStore(authCtrl);
   const notesState = useStore(notesCtrl);
 
@@ -52,6 +53,18 @@ export function QuickActionsSheet({ open, onClose }) {
                 ariaLabel="Toggle dark mode"
               />
             `}
+          />
+
+          <${TouchRow}
+            icon="sliders"
+            iconTone="primary"
+            title="Glass Theme"
+            subtitle=${glassPreset === 'glassmorphism-3d' ? 'Glassmorphism 3D (tap for flat)' : 'Glassmorphism (tap for 3D)'}
+            showChevron=${true}
+            onClick=${() => {
+              themeCtrl.togglePreset();
+              toastCtrl.info(`${themeCtrl.presetLabel} theme enabled`);
+            }}
           />
 
           <${TouchRow}

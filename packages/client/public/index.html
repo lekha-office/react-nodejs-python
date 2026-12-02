@@ -39,7 +39,10 @@
             saved === 'dark' ||
             (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           var theme = dark ? 'dark' : 'light';
+          var savedPreset = localStorage.getItem('bp_theme_preset');
+          var preset = savedPreset === 'glassmorphism' ? 'glassmorphism' : 'glassmorphism-3d';
           document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-glass-theme', preset);
           document.documentElement.classList.toggle('dark', dark);
         } catch (e) {}
       })();

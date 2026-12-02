@@ -137,6 +137,56 @@
   --shadow-popover-lite: 0 14px 32px -8px rgba(0, 0, 0, 0.66);
 }
 
+/* ==========================================================================
+   Theme Preset: "Glassmorphism" (Flatter Frosted Look — Half Highlight & Shadow)
+   ========================================================================== */
+[data-glass-theme='glassmorphism'] {
+  --glass-9p-card: url('/assets/glass-flat/card-light.webp?v=2');
+  --glass-9p-chrome-top: url('/assets/glass-flat/chrome-top-light.webp?v=2');
+  --glass-9p-chrome-bottom: url('/assets/glass-flat/chrome-bottom-light.webp?v=2');
+  --glass-9p-sheet: url('/assets/glass-flat/sheet-light.webp?v=2');
+  --glass-9p-control: url('/assets/glass-flat/control-light.webp?v=2');
+  --glass-9p-well: url('/assets/glass-flat/well-light.webp?v=2');
+
+  --glass-specular-top: rgba(255, 255, 255, 0.46);
+  --glass-specular-edge: rgba(255, 255, 255, 0.28);
+
+  --action-primary-shadow: 0 3px 8px -3px rgba(15, 23, 42, 0.24),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+
+  --shadow-sm: 0 1px 3px -1px rgba(15, 23, 42, 0.06);
+  --shadow-glass-lite: 0 5px 13px -5px rgba(15, 23, 42, 0.08),
+    0 1px 3px -1px rgba(15, 23, 42, 0.03);
+  --shadow-chrome-top: 0 2px 8px -4px rgba(15, 23, 42, 0.08);
+  --shadow-chrome-bottom: 0 -4px 12px -5px rgba(15, 23, 42, 0.09);
+  --shadow-sheet-lite: 0 -7px 18px -4px rgba(15, 23, 42, 0.14);
+  --shadow-popover-lite: 0 6px 14px -4px rgba(15, 23, 42, 0.12);
+}
+
+[data-glass-theme='glassmorphism'][data-theme='dark'],
+:root.dark[data-glass-theme='glassmorphism'] {
+  --glass-9p-card: url('/assets/glass-flat/card-dark.webp?v=2');
+  --glass-9p-chrome-top: url('/assets/glass-flat/chrome-top-dark.webp?v=2');
+  --glass-9p-chrome-bottom: url('/assets/glass-flat/chrome-bottom-dark.webp?v=2');
+  --glass-9p-sheet: url('/assets/glass-flat/sheet-dark.webp?v=2');
+  --glass-9p-control: url('/assets/glass-flat/control-dark.webp?v=2');
+  --glass-9p-well: url('/assets/glass-flat/well-dark.webp?v=2');
+
+  --glass-specular-top: rgba(255, 255, 255, 0.13);
+  --glass-specular-edge: rgba(255, 255, 255, 0.05);
+
+  --action-primary-shadow: 0 4px 10px -3px rgba(56, 189, 248, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.48);
+
+  --shadow-sm: 0 1px 4px -1px rgba(0, 0, 0, 0.28);
+  --shadow-glass-lite: 0 6px 15px -5px rgba(0, 0, 0, 0.38),
+    0 1px 3px -1px rgba(0, 0, 0, 0.20);
+  --shadow-chrome-top: 0 2px 9px -4px rgba(0, 0, 0, 0.34);
+  --shadow-chrome-bottom: 0 -5px 13px -5px rgba(0, 0, 0, 0.42);
+  --shadow-sheet-lite: 0 -8px 20px -4px rgba(0, 0, 0, 0.48);
+  --shadow-popover-lite: 0 7px 16px -4px rgba(0, 0, 0, 0.44);
+}
+
 *,
 *::before,
 *::after {

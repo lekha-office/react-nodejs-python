@@ -35,9 +35,20 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
     await page.getByRole('tab', { name: 'Health Probe' }).click();
     await expect(page.getByText('Server Health Probe')).toBeVisible();
 
-    // Bottom Tab Bar navigation to Settings and theme switching (cards + large tactile switch)
+    // Bottom Tab Bar navigation to Settings and theme switching (glass themes + light/dark mode)
     await page.getByTestId('bottom-tab-bar').getByRole('link', { name: 'Settings' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Settings');
+    await expect(page.locator('html')).toHaveAttribute('data-glass-theme', 'glassmorphism-3d');
+    await page.getByTestId('glass-theme-flat-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-glass-theme', 'glassmorphism');
+    const flatCardBorder = await page
+      .locator('.surface-card')
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderImageSource);
+    expect(flatCardBorder).toContain('/assets/glass-flat/card-');
+    await page.getByTestId('glass-theme-3d-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-glass-theme', 'glassmorphism-3d');
+
     await page.getByTestId('theme-dark-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('html')).toHaveClass(/dark/);
@@ -264,6 +275,13 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
       '/assets/glass/sheet-light.webp',
       '/assets/glass/control-light.webp',
       '/assets/glass/well-light.webp',
+      '/assets/glass-flat/card-light.webp',
+      '/assets/glass-flat/card-dark.webp',
+      '/assets/glass-flat/chrome-top-light.webp',
+      '/assets/glass-flat/chrome-bottom-light.webp',
+      '/assets/glass-flat/sheet-light.webp',
+      '/assets/glass-flat/control-light.webp',
+      '/assets/glass-flat/well-light.webp',
     ]) {
       const webpRes = await request.get(asset);
       expect(webpRes.status()).toBe(200);
