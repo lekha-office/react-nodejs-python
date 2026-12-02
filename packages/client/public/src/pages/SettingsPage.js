@@ -119,8 +119,41 @@ export function SettingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" role="radiogroup" aria-label="Glass Theme">
               ${GLASS_THEME_PRESETS.map((option) => {
                 const active = glassPreset === option.id;
-                const is3d = option.id === 'glassmorphism-3d';
-                const testId = is3d ? 'glass-theme-3d-btn' : 'glass-theme-flat-btn';
+                const is3d = option.is3d;
+                const is135 = option.angle === '135deg';
+                const testIdMap = {
+                  'glassmorphism-3d': 'glass-theme-3d-btn',
+                  glassmorphism: 'glass-theme-flat-btn',
+                  'glassmorphism-135-3d': 'glass-theme-135-3d-btn',
+                  'glassmorphism-135': 'glass-theme-135-btn',
+                };
+                const testId = testIdMap[option.id];
+
+                let cardPreviewClass = '';
+                if (is135) {
+                  if (is3d) {
+                    cardPreviewClass =
+                      theme === 'dark'
+                        ? 'border-white/30 bg-[linear-gradient(135deg,rgba(255,255,255,0.20)_0%,rgba(15,23,42,0.75)_45%,rgba(56,189,248,0.22)_100%)] shadow-[6px_10px_22px_-6px_rgba(0,0,0,0.78),inset_1.5px_1.5px_0_rgba(255,255,255,0.36)]'
+                        : 'border-white bg-[linear-gradient(135deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.72)_48%,rgba(186,230,253,0.78)_100%)] shadow-[6px_10px_22px_-6px_rgba(15,23,42,0.24),inset_1.5px_1.5px_0_rgba(255,255,255,1)]';
+                  } else {
+                    cardPreviewClass =
+                      theme === 'dark'
+                        ? 'border-white/15 bg-[linear-gradient(135deg,rgba(255,255,255,0.09)_0%,rgba(15,23,42,0.80)_52%,rgba(56,189,248,0.10)_100%)] shadow-[3px_4px_9px_-3px_rgba(0,0,0,0.48),inset_1px_1px_0_rgba(255,255,255,0.14)]'
+                        : 'border-white/75 bg-[linear-gradient(135deg,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.76)_55%,rgba(224,242,254,0.84)_100%)] shadow-[3px_4px_9px_-3px_rgba(15,23,42,0.11),inset_1px_1px_0_rgba(255,255,255,0.55)]';
+                  }
+                } else if (is3d) {
+                  cardPreviewClass =
+                    theme === 'dark'
+                      ? 'border-white/30 bg-gradient-to-b from-white/15 via-slate-900/75 to-sky-900/35 shadow-[0_10px_22px_-6px_rgba(0,0,0,0.75),inset_0_1.5px_0_rgba(255,255,255,0.34)]'
+                      : 'border-white bg-gradient-to-b from-white/95 via-white/75 to-sky-100/80 shadow-[0_10px_22px_-6px_rgba(15,23,42,0.22),inset_0_1.5px_0_rgba(255,255,255,1)]';
+                } else {
+                  cardPreviewClass =
+                    theme === 'dark'
+                      ? 'border-white/15 bg-slate-900/78 shadow-[0_3px_8px_-3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      : 'border-white/70 bg-white/80 shadow-[0_3px_8px_-3px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.5)]';
+                }
+
                 return html`
                   <button
                     key=${option.id}
@@ -138,7 +171,7 @@ export function SettingsPage() {
                         : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]'
                     }`}
                   >
-                    <!-- Visual depth schematic contrasting Glassmorphism 3D vs flatter Glassmorphism -->
+                    <!-- Visual lighting & depth schematic (Top-Down vs 135° Diagonal, 3D vs Flat) -->
                     <div
                       className=${`rounded-xl border p-3 mb-3 ${
                         theme === 'dark'
@@ -147,17 +180,7 @@ export function SettingsPage() {
                       }`}
                       aria-hidden="true"
                     >
-                      <div
-                        className=${`rounded-xl p-2.5 space-y-1.5 border ${
-                          is3d
-                            ? theme === 'dark'
-                              ? 'border-white/30 bg-gradient-to-b from-white/15 via-slate-900/75 to-sky-900/35 shadow-[0_10px_22px_-6px_rgba(0,0,0,0.75),inset_0_1.5px_0_rgba(255,255,255,0.34)]'
-                              : 'border-white bg-gradient-to-b from-white/95 via-white/75 to-sky-100/80 shadow-[0_10px_22px_-6px_rgba(15,23,42,0.22),inset_0_1.5px_0_rgba(255,255,255,1)]'
-                            : theme === 'dark'
-                              ? 'border-white/15 bg-slate-900/78 shadow-[0_3px_8px_-3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                              : 'border-white/70 bg-white/80 shadow-[0_3px_8px_-3px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.5)]'
-                        }`}
-                      >
+                      <div className=${`rounded-xl p-2.5 space-y-1.5 border ${cardPreviewClass}`}>
                         <div
                           className=${`w-2/3 h-2 rounded-full ${
                             theme === 'dark' ? 'bg-slate-100' : 'bg-slate-800'

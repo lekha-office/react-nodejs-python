@@ -5,8 +5,10 @@
  * textures (1280x1280 Float64 gradient math + 8x8 Bayer ordered dithering).
  *
  * Outputs:
- *   - packages/client/public/assets/glass/*.webp       ("Glassmorphism 3D" — full bevel & depth)
- *   - packages/client/public/assets/glass-flat/*.webp  ("Glassmorphism" — flatter look, half highlight/shadow spread & depth)
+ *   - packages/client/public/assets/glass/*.webp         ("Glassmorphism 3D" — classic top-down, full depth)
+ *   - packages/client/public/assets/glass-flat/*.webp    ("Glassmorphism" — classic top-down, half highlight/shadow)
+ *   - packages/client/public/assets/glass-135-3d/*.webp  ("Glassmorphism 135Deg 3D" — 135deg diagonal, full depth)
+ *   - packages/client/public/assets/glass-135/*.webp     ("Glassmorphism 135Deg" — 135deg diagonal, half highlight/shadow)
  */
 import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
@@ -19,8 +21,9 @@ const __dirname = path.dirname(__filename);
 const PUBLIC_ASSETS_DIR = path.resolve(__dirname, '../packages/client/public/assets');
 
 async function main() {
-  await fs.mkdir(path.join(PUBLIC_ASSETS_DIR, 'glass'), { recursive: true });
-  await fs.mkdir(path.join(PUBLIC_ASSETS_DIR, 'glass-flat'), { recursive: true });
+  for (const dir of ['glass', 'glass-flat', 'glass-135-3d', 'glass-135']) {
+    await fs.mkdir(path.join(PUBLIC_ASSETS_DIR, dir), { recursive: true });
+  }
 
   const fallbackChromium = '/ms-playwright/chrome-headless-shell-linux64/chrome-headless-shell';
   const executablePath = fsSync.existsSync(chromium.executablePath())
@@ -257,8 +260,13 @@ async function main() {
 
       /**
        * 2. @3x HiDPI Float64-evaluated, Bayer-dithered, lossless WebP 9-patch glass panel
-       * `depthScale = 1.0` -> "Glassmorphism 3D" (full sculpted bevels & specular depth)
-       * `depthScale = 0.5` -> "Glassmorphism" (flatter look, half highlight/shadow spread & depth)
+       * - `angle = 'top-down'`: classic top-to-bottom lighting
+       * - `angle = '135deg'`: 135-degree diagonal top-left -> bottom-right directional lighting
+       *   using exact SDF outward normals so top+left edges and top-left corners catch specular
+       *   highlights while bottom+right edges and bottom-right corners carry cool refraction/depth,
+       *   remaining 100% seamless under CSS 9-patch border-image stretching.
+       * - `depthScale = 1.0` -> full 3D highlight/shadow depth
+       * - `depthScale = 0.5` -> flatter look (half highlight/shadow spread & depth)
        * @param {{
        *   w: number;
        *   h: number;
@@ -268,10 +276,21 @@ async function main() {
        *   fillAlpha: number;
        *   recessed?: boolean;
        *   depthScale?: number;
+       *   angle?: 'top-down' | '135deg';
        * }} opts
        */
       function renderGlass9Patch(opts) {
-        const { w, h, rTop, rBot, mode, fillAlpha, recessed = false, depthScale = 1.0 } = opts;
+        const {
+          w,
+          h,
+          rTop,
+          rBot,
+          mode,
+          fillAlpha,
+          recessed = false,
+          depthScale = 1.0,
+          angle = 'top-down',
+        } = opts;
         const { c, ctx } = makeCanvas(w, h);
         const img = ctx.createImageData(w, h);
         const data = img.data;
@@ -315,8 +334,15 @@ async function main() {
         const sheenH = Math.min(h * 0.42, 72) * depthScale;
         const refH = Math.min(h * 0.28, 52) * depthScale;
         const depH = 34 * depthScale;
-        const innerBevelCenter = 2.6 + 1.9 * depthScale; // 4.5px @3x for 3D vs 3.55px for flat
-        const innerBevelHalfWidth = 2.2 * depthScale;    // 2.2px vs 1.1px (half spread)
+        const innerBevelCenter = 2.6 + 1.9 * depthScale;
+        const innerBevelHalfWidth = 2.2 * depthScale;
+
+        // 135-degree diagonal projections (top-left = 0, bottom-right = maxDiag)
+        const INV_SQRT2 = 0.7071067811865475;
+        const maxDiag = (w + h) * INV_SQRT2;
+        const sheenDiagLen = Math.min(maxDiag * 0.46, 120) * depthScale;
+        const refDiagLen = Math.min(maxDiag * 0.34, 88) * depthScale;
+        const depDiagLen = 52 * depthScale;
 
         let idx = 0;
         for (let y = 0; y < h; y++) {
@@ -337,6 +363,172 @@ async function main() {
               continue;
             }
 
+            if (angle === '135deg') {
+              // Exact 135-degree diagonal projection (0 = top-left, 1 = bottom-right)
+              const diagDist = (px + py) * INV_SQRT2;
+              const diagT = Math.max(0, Math.min(1, diagDist / maxDiag));
+              let [r, g, b, a] = sampleStopsRGBA(baseStops, diagT);
+
+              // Outward unit normal of the rounded rectangle for seamless 135° directional edge lighting
+              const gx =
+                sdRoundedRect(px + 0.5, py, inset, inset, boxW, boxH, rTop, rBot) -
+                sdRoundedRect(px - 0.5, py, inset, inset, boxW, boxH, rTop, rBot);
+              const gy =
+                sdRoundedRect(px, py + 0.5, inset, inset, boxW, boxH, rTop, rBot) -
+                sdRoundedRect(px, py - 0.5, inset, inset, boxW, boxH, rTop, rBot);
+              const gLen = Math.hypot(gx, gy) || 1;
+              const nux = gx / gLen;
+              const nuy = gy / gLen;
+              // Light source from top-left (-0.707, -0.707):
+              // +1.0 at top-left corner, +0.707 along top & left edges, -0.707 along bottom & right, -1.0 at bottom-right
+              const lightDot = -(nux * INV_SQRT2 + nuy * INV_SQRT2);
+
+              if (!recessed) {
+                // Top-left 135° diagonal optical sheen wash
+                if (diagDist < sheenDiagLen && sheenDiagLen > 0) {
+                  const st = diagDist / sheenDiagLen;
+                  const sAlpha =
+                    (mode === 'light' ? 0.54 : 0.15) * depthScale * Math.pow(1 - st, 1.75);
+                  [r, g, b, a] = overRGBA(r, g, b, a, 255, 255, 255, sAlpha);
+                }
+                // Subtle diagonal edge sheen along left and top interior edges so stretched 9-patch sides stay rich
+                const edgeProximity = Math.max(0, 1 - Math.abs(dist) / (28 * depthScale + 1));
+                if (lightDot > 0.25 && edgeProximity > 0) {
+                  const edgeWash =
+                    (mode === 'light' ? 0.22 : 0.07) *
+                    depthScale *
+                    ((lightDot - 0.25) / 0.75) *
+                    edgeProximity *
+                    edgeProximity;
+                  [r, g, b, a] = overRGBA(r, g, b, a, 255, 255, 255, edgeWash);
+                }
+                // Bottom-right 135° diagonal refractive cyan/ice edge glow
+                if (diagDist > maxDiag - refDiagLen && refDiagLen > 0) {
+                  const rt = (diagDist - (maxDiag - refDiagLen)) / refDiagLen;
+                  const rAlpha = 0.12 * depthScale * rt * rt;
+                  [r, g, b, a] = overRGBA(r, g, b, a, 56, 189, 248, rAlpha);
+                }
+                // Subtle opposite-side (bottom & right) dark grounding tint for 135° 3D thickness
+                if (lightDot < -0.25 && edgeProximity > 0) {
+                  const shadowWash =
+                    (mode === 'light' ? 0.06 : 0.16) *
+                    depthScale *
+                    ((-lightDot - 0.25) / 0.75) *
+                    edgeProximity *
+                    edgeProximity;
+                  [r, g, b, a] = overRGBA(
+                    r,
+                    g,
+                    b,
+                    a,
+                    mode === 'light' ? 15 : 2,
+                    mode === 'light' ? 23 : 6,
+                    mode === 'light' ? 42 : 16,
+                    shadowWash
+                  );
+                }
+              } else {
+                // Recessed 135° depression shadow entering from top-left
+                if (diagDist < depDiagLen && depDiagLen > 0) {
+                  const dt = 1 - diagDist / depDiagLen;
+                  const dAlpha = (mode === 'light' ? 0.10 : 0.42) * depthScale * dt * dt;
+                  [r, g, b, a] = overRGBA(
+                    r,
+                    g,
+                    b,
+                    a,
+                    mode === 'light' ? 15 : 0,
+                    mode === 'light' ? 23 : 0,
+                    mode === 'light' ? 42 : 0,
+                    dAlpha
+                  );
+                }
+              }
+
+              // Inner 3D specular bevel lip driven seamlessly by 135° surface normal
+              const innerBand = Math.max(
+                0,
+                1 - Math.abs(dist + innerBevelCenter) / innerBevelHalfWidth
+              );
+              if (innerBand > 0) {
+                let ir = 255;
+                let ig = 255;
+                let ib = 255;
+                let ia = 0;
+                if (recessed) {
+                  if (lightDot > 0.1) {
+                    // Top-left inner lip casts recessed shadow
+                    ir = mode === 'light' ? 15 : 0;
+                    ig = mode === 'light' ? 23 : 0;
+                    ib = mode === 'light' ? 42 : 0;
+                    ia = (mode === 'light' ? 0.11 : 0.38) * depthScale * lightDot;
+                  } else if (lightDot < -0.1) {
+                    // Bottom-right inner lip catches diagonal light
+                    ia = (mode === 'light' ? 0.74 : 0.16) * depthScale * -lightDot;
+                  }
+                } else {
+                  if (lightDot > 0.05) {
+                    // Top-left & top/left edges catch crisp white liquid specular highlight
+                    ia =
+                      (mode === 'light' ? 0.96 : 0.36) *
+                      depthScale *
+                      Math.pow(lightDot, 1.15);
+                  } else if (lightDot < -0.05) {
+                    // Bottom-right & bottom/right edges catch cool refractive cyan rim
+                    ir = mode === 'light' ? 14 : 56;
+                    ig = mode === 'light' ? 116 : 189;
+                    ib = mode === 'light' ? 144 : 248;
+                    ia = (mode === 'light' ? 0.14 : 0.18) * depthScale * -lightDot;
+                  }
+                }
+                if (ia > 0.002) {
+                  [r, g, b, a] = overRGBA(r, g, b, a, ir, ig, ib, ia * innerBand);
+                }
+              }
+
+              // Crisp @3x outer hairline rim shaded along 135° diagonal normal
+              const outerBand = Math.max(0, 1 - Math.abs(dist + 1.5) / 1.8);
+              if (outerBand > 0) {
+                const rimT = Math.max(0, Math.min(1, (1 - lightDot) * 0.5)); // 0 at top-left, 1 at bottom-right
+                let or = 255;
+                let og = 255;
+                let ob = 255;
+                let oa = 0;
+                if (mode === 'light') {
+                  if (recessed) {
+                    or = 15;
+                    og = 23;
+                    ob = 42;
+                    oa = 0.13 * (0.75 + 0.25 * depthScale) * (1 - rimT * 0.55);
+                  } else {
+                    or = 255 - rimT * 78;
+                    og = 255 - rimT * 68;
+                    ob = 255 - rimT * 46;
+                    oa = (0.90 - rimT * 0.44) * (0.65 + 0.35 * depthScale);
+                  }
+                } else {
+                  if (recessed) {
+                    oa = (0.07 + rimT * 0.10) * (0.75 + 0.25 * depthScale);
+                  } else {
+                    or = 255 - rimT * 199 * depthScale;
+                    og = 255 - rimT * 66 * depthScale;
+                    ob = 255 - rimT * 7 * depthScale;
+                    oa = (0.26 - rimT * 0.08) * (0.65 + 0.35 * depthScale);
+                  }
+                }
+                [r, g, b, a] = overRGBA(r, g, b, a, or, og, ob, oa * outerBand);
+              }
+
+              const finalA = a * coverage * 255;
+              const dither = (bayerRow[x & 7] + 0.5) / 64.0 - 0.5;
+              data[idx++] = quantizeDither(r, dither);
+              data[idx++] = quantizeDither(g, dither);
+              data[idx++] = quantizeDither(b, dither);
+              data[idx++] = quantizeDither(finalA, dither * 0.5);
+              continue;
+            }
+
+            // Classic top-down lighting path (unchanged for Glassmorphism 3D & Glassmorphism)
             const diagT = Math.max(0, Math.min(1, nx * 0.45 + ny * 0.55));
             let [r, g, b, a] = sampleStopsRGBA(baseStops, diagT);
 
@@ -369,15 +561,14 @@ async function main() {
               }
             }
 
-            // Inner specular bevel lip (spread & depth halved for flat Glassmorphism)
             const innerBand = Math.max(0, 1 - Math.abs(dist + innerBevelCenter) / innerBevelHalfWidth);
             if (innerBand > 0) {
               let ir = 255;
               let ig = 255;
               let ib = 255;
               let ia = 0;
-              const topCut = 0.40 * (0.5 + 0.5 * depthScale); // 0.40 for 3D, 0.30 for flat
-              const botStart = 1.0 - 0.28 * (0.5 + 0.5 * depthScale); // 0.72 for 3D, 0.79 for flat
+              const topCut = 0.40 * (0.5 + 0.5 * depthScale);
+              const botStart = 1.0 - 0.28 * (0.5 + 0.5 * depthScale);
               if (recessed) {
                 if (ny < 0.45) {
                   ir = mode === 'light' ? 15 : 0;
@@ -402,7 +593,6 @@ async function main() {
               }
             }
 
-            // Crisp @3x outer hairline rim (kept clean & legible, slightly subtler sheen when flat)
             const outerBand = Math.max(0, 1 - Math.abs(dist + 1.5) / 1.8);
             if (outerBand > 0) {
               let or = 255;
@@ -453,8 +643,9 @@ async function main() {
        * @param {'top' | 'bottom'} edge
        * @param {'light' | 'dark'} mode
        * @param {number} [depthScale]
+       * @param {'top-down' | '135deg'} [angle]
        */
-      function renderChromeBar(edge, mode, depthScale = 1.0) {
+      function renderChromeBar(edge, mode, depthScale = 1.0, angle = 'top-down') {
         const w = 192;
         const h = edge === 'top' ? 144 : 168;
         const { c, ctx } = makeCanvas(w, h);
@@ -491,19 +682,34 @@ async function main() {
         for (let y = 0; y < h; y++) {
           const ny = y / (h - 1);
           const bayerRow = BAYER_8X8[y & 7];
-          const [br, bg, bb, ba] = sampleStopsRGBA(stops, ny);
 
           for (let x = 0; x < w; x++) {
             const nx = x / (w - 1);
-            let r = br;
-            let g = bg;
-            let b = bb;
-            let a = ba;
+            const t = angle === '135deg' ? Math.max(0, Math.min(1, nx * 0.45 + ny * 0.55)) : ny;
+            let [r, g, b, a] = sampleStopsRGBA(stops, t);
 
-            const midGlow = Math.sin(nx * Math.PI);
-            [r, g, b, a] = overRGBA(r, g, b, a, 255, 255, 255, 0.04 * depthScale * midGlow);
+            if (angle === '135deg') {
+              // 135° top-left specular gleam fading gently toward bottom-right
+              const diagGlow = Math.pow(Math.max(0, 1 - (nx * 0.55 + ny * 0.45)), 1.6);
+              [r, g, b, a] = overRGBA(
+                r,
+                g,
+                b,
+                a,
+                255,
+                255,
+                255,
+                (mode === 'light' ? 0.14 : 0.08) * depthScale * diagGlow
+              );
+              const diagCool = Math.pow(Math.max(0, nx * 0.55 + ny * 0.45 - 0.35) / 0.65, 1.5);
+              [r, g, b, a] = overRGBA(r, g, b, a, 56, 189, 248, 0.06 * depthScale * diagCool);
+            } else {
+              const midGlow = Math.sin(nx * Math.PI);
+              [r, g, b, a] = overRGBA(r, g, b, a, 255, 255, 255, 0.04 * depthScale * midGlow);
+            }
 
             const rimPx = depthScale < 0.75 ? 2 : 3;
+            const edgeBias = angle === '135deg' ? 1.15 - nx * 0.45 : 1.0;
             if (edge === 'top') {
               if (y < rimPx) {
                 [r, g, b, a] = overRGBA(
@@ -514,7 +720,7 @@ async function main() {
                   255,
                   255,
                   255,
-                  (mode === 'light' ? 0.85 : 0.14) * depthScale
+                  Math.min(1, (mode === 'light' ? 0.85 : 0.14) * depthScale * edgeBias)
                 );
               } else if (y >= h - 3) {
                 [r, g, b, a] = overRGBA(
@@ -538,7 +744,7 @@ async function main() {
                   255,
                   255,
                   255,
-                  (mode === 'light' ? 0.96 : 0.28) * depthScale
+                  Math.min(1, (mode === 'light' ? 0.96 : 0.28) * depthScale * edgeBias)
                 );
               } else if (y < rimPx + 3) {
                 [r, g, b, a] = overRGBA(
@@ -567,12 +773,13 @@ async function main() {
       }
 
       /**
-       * Generate a full 12-file 9-patch suite for a given folder and depthScale.
+       * Generate a full 12-file 9-patch suite for a given folder, depthScale, and angle.
        * @param {string} folder
        * @param {number} depthScale
+       * @param {'top-down' | '135deg'} angle
        * @returns {Record<string, string>}
        */
-      function buildSuite(folder, depthScale) {
+      function buildSuite(folder, depthScale, angle) {
         return {
           [`${folder}/card-light.webp`]: renderGlass9Patch({
             w: 192,
@@ -582,6 +789,7 @@ async function main() {
             mode: 'light',
             fillAlpha: 0.72,
             depthScale,
+            angle,
           }),
           [`${folder}/card-dark.webp`]: renderGlass9Patch({
             w: 192,
@@ -591,11 +799,12 @@ async function main() {
             mode: 'dark',
             fillAlpha: 0.72,
             depthScale,
+            angle,
           }),
-          [`${folder}/chrome-top-light.webp`]: renderChromeBar('top', 'light', depthScale),
-          [`${folder}/chrome-top-dark.webp`]: renderChromeBar('top', 'dark', depthScale),
-          [`${folder}/chrome-bottom-light.webp`]: renderChromeBar('bottom', 'light', depthScale),
-          [`${folder}/chrome-bottom-dark.webp`]: renderChromeBar('bottom', 'dark', depthScale),
+          [`${folder}/chrome-top-light.webp`]: renderChromeBar('top', 'light', depthScale, angle),
+          [`${folder}/chrome-top-dark.webp`]: renderChromeBar('top', 'dark', depthScale, angle),
+          [`${folder}/chrome-bottom-light.webp`]: renderChromeBar('bottom', 'light', depthScale, angle),
+          [`${folder}/chrome-bottom-dark.webp`]: renderChromeBar('bottom', 'dark', depthScale, angle),
           [`${folder}/sheet-light.webp`]: renderGlass9Patch({
             w: 240,
             h: 240,
@@ -604,6 +813,7 @@ async function main() {
             mode: 'light',
             fillAlpha: 0.90,
             depthScale,
+            angle,
           }),
           [`${folder}/sheet-dark.webp`]: renderGlass9Patch({
             w: 240,
@@ -613,6 +823,7 @@ async function main() {
             mode: 'dark',
             fillAlpha: 0.90,
             depthScale,
+            angle,
           }),
           [`${folder}/control-light.webp`]: renderGlass9Patch({
             w: 144,
@@ -622,6 +833,7 @@ async function main() {
             mode: 'light',
             fillAlpha: 0.80,
             depthScale,
+            angle,
           }),
           [`${folder}/control-dark.webp`]: renderGlass9Patch({
             w: 144,
@@ -631,6 +843,7 @@ async function main() {
             mode: 'dark',
             fillAlpha: 0.82,
             depthScale,
+            angle,
           }),
           [`${folder}/well-light.webp`]: renderGlass9Patch({
             w: 144,
@@ -641,6 +854,7 @@ async function main() {
             fillAlpha: 0.72,
             recessed: true,
             depthScale,
+            angle,
           }),
           [`${folder}/well-dark.webp`]: renderGlass9Patch({
             w: 144,
@@ -651,6 +865,7 @@ async function main() {
             fillAlpha: 0.72,
             recessed: true,
             depthScale,
+            angle,
           }),
         };
       }
@@ -658,8 +873,10 @@ async function main() {
       return {
         'glass/canvas-light.webp': renderAtmosphericCanvas('light'),
         'glass/canvas-dark.webp': renderAtmosphericCanvas('dark'),
-        ...buildSuite('glass', 1.0),
-        ...buildSuite('glass-flat', 0.5),
+        ...buildSuite('glass', 1.0, 'top-down'),
+        ...buildSuite('glass-flat', 0.5, 'top-down'),
+        ...buildSuite('glass-135-3d', 1.0, '135deg'),
+        ...buildSuite('glass-135', 0.5, '135deg'),
       };
     });
 
@@ -673,7 +890,7 @@ async function main() {
       await fs.writeFile(path.join(PUBLIC_ASSETS_DIR, relPath), buf);
       totalBytes += buf.length;
       console.log(
-        `  generated ${relPath.padEnd(36)} [${chunkTag}] ${(buf.length / 1024).toFixed(2)} KB`
+        `  generated ${relPath.padEnd(40)} [${chunkTag}] ${(buf.length / 1024).toFixed(2)} KB`
       );
     }
     console.log(

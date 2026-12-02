@@ -1,7 +1,7 @@
 // @ts-check
 /// <reference lib="webworker" />
 
-const CACHE_VERSION = 'react-esm-v9';
+const CACHE_VERSION = 'react-esm-v10';
 const STATIC_CACHE = `bp-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `bp-runtime-${CACHE_VERSION}`;
 const CONFIG_CACHE = 'bp-config-v1';
@@ -41,6 +41,30 @@ const PRECACHE_URLS = [
   '/assets/glass-flat/control-dark.webp?v=2',
   '/assets/glass-flat/well-light.webp?v=2',
   '/assets/glass-flat/well-dark.webp?v=2',
+  '/assets/glass-135-3d/card-light.webp?v=2',
+  '/assets/glass-135-3d/card-dark.webp?v=2',
+  '/assets/glass-135-3d/chrome-top-light.webp?v=2',
+  '/assets/glass-135-3d/chrome-top-dark.webp?v=2',
+  '/assets/glass-135-3d/chrome-bottom-light.webp?v=2',
+  '/assets/glass-135-3d/chrome-bottom-dark.webp?v=2',
+  '/assets/glass-135-3d/sheet-light.webp?v=2',
+  '/assets/glass-135-3d/sheet-dark.webp?v=2',
+  '/assets/glass-135-3d/control-light.webp?v=2',
+  '/assets/glass-135-3d/control-dark.webp?v=2',
+  '/assets/glass-135-3d/well-light.webp?v=2',
+  '/assets/glass-135-3d/well-dark.webp?v=2',
+  '/assets/glass-135/card-light.webp?v=2',
+  '/assets/glass-135/card-dark.webp?v=2',
+  '/assets/glass-135/chrome-top-light.webp?v=2',
+  '/assets/glass-135/chrome-top-dark.webp?v=2',
+  '/assets/glass-135/chrome-bottom-light.webp?v=2',
+  '/assets/glass-135/chrome-bottom-dark.webp?v=2',
+  '/assets/glass-135/sheet-light.webp?v=2',
+  '/assets/glass-135/sheet-dark.webp?v=2',
+  '/assets/glass-135/control-light.webp?v=2',
+  '/assets/glass-135/control-dark.webp?v=2',
+  '/assets/glass-135/well-light.webp?v=2',
+  '/assets/glass-135/well-dark.webp?v=2',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',

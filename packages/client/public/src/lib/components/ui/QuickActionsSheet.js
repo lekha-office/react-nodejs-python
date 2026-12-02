@@ -59,9 +59,10 @@ export function QuickActionsSheet({ open, onClose }) {
             icon="sliders"
             iconTone="primary"
             title="Glass Theme"
-            subtitle=${glassPreset === 'glassmorphism-3d' ? 'Glassmorphism 3D (tap for flat)' : 'Glassmorphism (tap for 3D)'}
+            subtitle=${`${themeCtrl.presetLabel} · Tap to cycle`}
             showChevron=${true}
             onClick=${() => {
+              void glassPreset;
               themeCtrl.togglePreset();
               toastCtrl.info(`${themeCtrl.presetLabel} theme enabled`);
             }}

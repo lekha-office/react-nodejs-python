@@ -54,8 +54,18 @@ describe('client authFetch & pub/sub controller stores', () => {
     expect(presetNotifications).toBe(1);
 
     ctrl.togglePreset();
-    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-3d');
+    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-135-3d');
+    expect(ctrl.presetLabel).toBe('Glassmorphism 135Deg 3D');
     expect(presetNotifications).toBe(2);
+
+    ctrl.togglePreset();
+    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-135');
+    expect(ctrl.presetLabel).toBe('Glassmorphism 135Deg');
+    expect(presetNotifications).toBe(3);
+
+    ctrl.togglePreset();
+    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-3d');
+    expect(presetNotifications).toBe(4);
     unsubPreset();
   });
 

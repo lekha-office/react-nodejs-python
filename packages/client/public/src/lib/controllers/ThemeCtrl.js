@@ -1,8 +1,8 @@
 // @ts-check
 /**
  * @typedef {'light' | 'dark'} ThemeMode
- * @typedef {'glassmorphism-3d' | 'glassmorphism'} GlassThemePreset
- * @typedef {{ id: GlassThemePreset; label: string; description: string }} GlassThemeOption
+ * @typedef {'glassmorphism-3d' | 'glassmorphism' | 'glassmorphism-135-3d' | 'glassmorphism-135'} GlassThemePreset
+ * @typedef {{ id: GlassThemePreset; label: string; description: string; angle: 'top-down' | '135deg'; is3d: boolean }} GlassThemeOption
  */
 
 const THEME_STORAGE_KEY = 'bp_theme_mode';
@@ -13,14 +13,43 @@ export const GLASS_THEME_PRESETS = Object.freeze([
   {
     id: 'glassmorphism-3d',
     label: 'Glassmorphism 3D',
-    description: 'Sculpted 3D bevel highlights and deep elevated shadows',
+    description: 'Classic top-down 3D bevel highlights and deep elevated shadows',
+    angle: 'top-down',
+    is3d: true,
   },
   {
     id: 'glassmorphism',
     label: 'Glassmorphism',
-    description: 'Flatter frosted glass with half highlight and shadow depth',
+    description: 'Classic top-down flatter glass with half highlight and shadow depth',
+    angle: 'top-down',
+    is3d: false,
+  },
+  {
+    id: 'glassmorphism-135-3d',
+    label: 'Glassmorphism 135Deg 3D',
+    description: '135° diagonal top-left highlights with full 3D bevel and shadow depth',
+    angle: '135deg',
+    is3d: true,
+  },
+  {
+    id: 'glassmorphism-135',
+    label: 'Glassmorphism 135Deg',
+    description: '135° diagonal flatter glass with half highlight and shadow depth',
+    angle: '135deg',
+    is3d: false,
   },
 ]);
+
+/** @type {ReadonlySet<string>} */
+const VALID_PRESETS = new Set(GLASS_THEME_PRESETS.map((p) => p.id));
+
+/**
+ * @param {string | null} value
+ * @returns {value is GlassThemePreset}
+ */
+function isValidPreset(value) {
+  return typeof value === 'string' && VALID_PRESETS.has(value);
+}
 
 /** @returns {ThemeMode} */
 function detectInitialTheme() {
@@ -42,7 +71,7 @@ function detectInitialPreset() {
   if (typeof window === 'undefined') return 'glassmorphism-3d';
   try {
     const saved = localStorage.getItem(PRESET_STORAGE_KEY);
-    if (saved === 'glassmorphism-3d' || saved === 'glassmorphism') return saved;
+    if (isValidPreset(saved)) return saved;
   } catch {
     // Ignore
   }
@@ -126,7 +155,7 @@ export class ThemeCtrl {
 
   /** @param {GlassThemePreset} next */
   setPreset(next) {
-    if (next !== 'glassmorphism-3d' && next !== 'glassmorphism') return;
+    if (!isValidPreset(next)) return;
     if (this._preset === next) return;
     this._preset = next;
     if (typeof localStorage !== 'undefined') {
@@ -147,7 +176,9 @@ export class ThemeCtrl {
   }
 
   togglePreset() {
-    this.setPreset(this._preset === 'glassmorphism-3d' ? 'glassmorphism' : 'glassmorphism-3d');
+    const idx = GLASS_THEME_PRESETS.findIndex((item) => item.id === this._preset);
+    const next = GLASS_THEME_PRESETS[(idx + 1) % GLASS_THEME_PRESETS.length];
+    this.setPreset(next.id);
   }
 }
 

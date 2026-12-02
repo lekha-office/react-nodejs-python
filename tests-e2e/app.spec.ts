@@ -35,24 +35,54 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
     await page.getByRole('tab', { name: 'Health Probe' }).click();
     await expect(page.getByText('Server Health Probe')).toBeVisible();
 
-    // Bottom Tab Bar navigation to Settings and theme switching (glass themes + light/dark mode)
+    // Bottom Tab Bar navigation to Settings and theme switching (4 glass themes + light/dark mode)
     await page.getByTestId('bottom-tab-bar').getByRole('link', { name: 'Settings' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Settings');
     await expect(page.locator('html')).toHaveAttribute('data-glass-theme', 'glassmorphism-3d');
+
     await page.getByTestId('glass-theme-flat-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-glass-theme', 'glassmorphism');
     const flatCardBorder = await page
       .locator('.surface-card')
       .first()
       .evaluate((el) => getComputedStyle(el).borderImageSource);
-    expect(flatCardBorder).toContain('/assets/glass-flat/card-');
-    await page.getByTestId('glass-theme-3d-btn').click();
-    await expect(page.locator('html')).toHaveAttribute('data-glass-theme', 'glassmorphism-3d');
+    expect(flatCardBorder).toContain('/assets/glass-flat/card-light.webp');
+
+    await page.getByTestId('glass-theme-135-3d-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-glass-theme', 'glassmorphism-135-3d');
+    const diag3dLightBorder = await page
+      .locator('.surface-card')
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderImageSource);
+    expect(diag3dLightBorder).toContain('/assets/glass-135-3d/card-light.webp');
+
+    await page.getByTestId('glass-theme-135-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-glass-theme', 'glassmorphism-135');
+    const diagFlatLightBorder = await page
+      .locator('.surface-card')
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderImageSource);
+    expect(diagFlatLightBorder).toContain('/assets/glass-135/card-light.webp');
 
     await page.getByTestId('theme-dark-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('html')).toHaveClass(/dark/);
     await expect(page.getByTestId('theme-switch')).toHaveAttribute('aria-checked', 'true');
+    const diagFlatDarkBorder = await page
+      .locator('.surface-card')
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderImageSource);
+    expect(diagFlatDarkBorder).toContain('/assets/glass-135/card-dark.webp');
+
+    await page.getByTestId('glass-theme-135-3d-btn').click();
+    const diag3dDarkBorder = await page
+      .locator('.surface-card')
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderImageSource);
+    expect(diag3dDarkBorder).toContain('/assets/glass-135-3d/card-dark.webp');
+
+    await page.getByTestId('glass-theme-3d-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-glass-theme', 'glassmorphism-3d');
     await page.getByTestId('theme-light-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await expect(page.getByTestId('theme-switch')).toHaveAttribute('aria-checked', 'false');
@@ -282,6 +312,20 @@ test.describe('Offline-First Zero-Build React PWA Boilerplate', () => {
       '/assets/glass-flat/sheet-light.webp',
       '/assets/glass-flat/control-light.webp',
       '/assets/glass-flat/well-light.webp',
+      '/assets/glass-135-3d/card-light.webp',
+      '/assets/glass-135-3d/card-dark.webp',
+      '/assets/glass-135-3d/chrome-top-light.webp',
+      '/assets/glass-135-3d/chrome-bottom-light.webp',
+      '/assets/glass-135-3d/sheet-light.webp',
+      '/assets/glass-135-3d/control-light.webp',
+      '/assets/glass-135-3d/well-light.webp',
+      '/assets/glass-135/card-light.webp',
+      '/assets/glass-135/card-dark.webp',
+      '/assets/glass-135/chrome-top-light.webp',
+      '/assets/glass-135/chrome-bottom-light.webp',
+      '/assets/glass-135/sheet-light.webp',
+      '/assets/glass-135/control-light.webp',
+      '/assets/glass-135/well-light.webp',
     ]) {
       const webpRes = await request.get(asset);
       expect(webpRes.status()).toBe(200);

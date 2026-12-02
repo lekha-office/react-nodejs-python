@@ -187,6 +187,98 @@
   --shadow-popover-lite: 0 7px 16px -4px rgba(0, 0, 0, 0.44);
 }
 
+/* ==========================================================================
+   Theme Preset: "Glassmorphism 135Deg 3D" (135° Diagonal Lighting — Full Depth)
+   ========================================================================== */
+[data-glass-theme='glassmorphism-135-3d'] {
+  --glass-9p-card: url('/assets/glass-135-3d/card-light.webp?v=2');
+  --glass-9p-chrome-top: url('/assets/glass-135-3d/chrome-top-light.webp?v=2');
+  --glass-9p-chrome-bottom: url('/assets/glass-135-3d/chrome-bottom-light.webp?v=2');
+  --glass-9p-sheet: url('/assets/glass-135-3d/sheet-light.webp?v=2');
+  --glass-9p-control: url('/assets/glass-135-3d/control-light.webp?v=2');
+  --glass-9p-well: url('/assets/glass-135-3d/well-light.webp?v=2');
+
+  --action-primary-gradient: linear-gradient(135deg, #27354d 0%, #0b1324 100%);
+  --action-primary-shadow: 4px 6px 16px -6px rgba(15, 23, 42, 0.36),
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.28);
+
+  --shadow-sm: 2px 2px 6px -2px rgba(15, 23, 42, 0.09);
+  --shadow-glass-lite: 6px 10px 26px -10px rgba(15, 23, 42, 0.13),
+    2px 2px 6px -2px rgba(15, 23, 42, 0.06);
+  --shadow-popover-lite: 8px 12px 28px -8px rgba(15, 23, 42, 0.19);
+}
+
+[data-glass-theme='glassmorphism-135-3d'][data-theme='dark'],
+:root.dark[data-glass-theme='glassmorphism-135-3d'] {
+  --glass-9p-card: url('/assets/glass-135-3d/card-dark.webp?v=2');
+  --glass-9p-chrome-top: url('/assets/glass-135-3d/chrome-top-dark.webp?v=2');
+  --glass-9p-chrome-bottom: url('/assets/glass-135-3d/chrome-bottom-dark.webp?v=2');
+  --glass-9p-sheet: url('/assets/glass-135-3d/sheet-dark.webp?v=2');
+  --glass-9p-control: url('/assets/glass-135-3d/control-dark.webp?v=2');
+  --glass-9p-well: url('/assets/glass-135-3d/well-dark.webp?v=2');
+
+  --action-primary-gradient: linear-gradient(135deg, #ffffff 0%, #d4e3f5 100%);
+  --action-primary-shadow: 4px 8px 20px -6px rgba(56, 189, 248, 0.24),
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.95);
+
+  --shadow-sm: 2px 2px 8px -2px rgba(0, 0, 0, 0.44);
+  --shadow-glass-lite: 6px 12px 30px -10px rgba(0, 0, 0, 0.58),
+    2px 2px 6px -2px rgba(0, 0, 0, 0.32);
+  --shadow-popover-lite: 8px 14px 32px -8px rgba(0, 0, 0, 0.68);
+}
+
+/* ==========================================================================
+   Theme Preset: "Glassmorphism 135Deg" (135° Diagonal — Half Highlight & Shadow)
+   ========================================================================== */
+[data-glass-theme='glassmorphism-135'] {
+  --glass-9p-card: url('/assets/glass-135/card-light.webp?v=2');
+  --glass-9p-chrome-top: url('/assets/glass-135/chrome-top-light.webp?v=2');
+  --glass-9p-chrome-bottom: url('/assets/glass-135/chrome-bottom-light.webp?v=2');
+  --glass-9p-sheet: url('/assets/glass-135/sheet-light.webp?v=2');
+  --glass-9p-control: url('/assets/glass-135/control-light.webp?v=2');
+  --glass-9p-well: url('/assets/glass-135/well-light.webp?v=2');
+
+  --glass-specular-top: rgba(255, 255, 255, 0.46);
+  --glass-specular-edge: rgba(255, 255, 255, 0.28);
+
+  --action-primary-gradient: linear-gradient(135deg, #27354d 0%, #0b1324 100%);
+  --action-primary-shadow: 2px 3px 8px -3px rgba(15, 23, 42, 0.24),
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.14);
+
+  --shadow-sm: 1px 1px 3px -1px rgba(15, 23, 42, 0.06);
+  --shadow-glass-lite: 3px 5px 13px -5px rgba(15, 23, 42, 0.08),
+    1px 1px 3px -1px rgba(15, 23, 42, 0.03);
+  --shadow-chrome-top: 0 2px 8px -4px rgba(15, 23, 42, 0.08);
+  --shadow-chrome-bottom: 0 -4px 12px -5px rgba(15, 23, 42, 0.09);
+  --shadow-sheet-lite: 0 -7px 18px -4px rgba(15, 23, 42, 0.14);
+  --shadow-popover-lite: 4px 6px 14px -4px rgba(15, 23, 42, 0.12);
+}
+
+[data-glass-theme='glassmorphism-135'][data-theme='dark'],
+:root.dark[data-glass-theme='glassmorphism-135'] {
+  --glass-9p-card: url('/assets/glass-135/card-dark.webp?v=2');
+  --glass-9p-chrome-top: url('/assets/glass-135/chrome-top-dark.webp?v=2');
+  --glass-9p-chrome-bottom: url('/assets/glass-135/chrome-bottom-dark.webp?v=2');
+  --glass-9p-sheet: url('/assets/glass-135/sheet-dark.webp?v=2');
+  --glass-9p-control: url('/assets/glass-135/control-dark.webp?v=2');
+  --glass-9p-well: url('/assets/glass-135/well-dark.webp?v=2');
+
+  --glass-specular-top: rgba(255, 255, 255, 0.13);
+  --glass-specular-edge: rgba(255, 255, 255, 0.05);
+
+  --action-primary-gradient: linear-gradient(135deg, #ffffff 0%, #d4e3f5 100%);
+  --action-primary-shadow: 2px 4px 10px -3px rgba(56, 189, 248, 0.14),
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.48);
+
+  --shadow-sm: 1px 1px 4px -1px rgba(0, 0, 0, 0.28);
+  --shadow-glass-lite: 3px 6px 15px -5px rgba(0, 0, 0, 0.38),
+    1px 1px 3px -1px rgba(0, 0, 0, 0.20);
+  --shadow-chrome-top: 0 2px 9px -4px rgba(0, 0, 0, 0.34);
+  --shadow-chrome-bottom: 0 -5px 13px -5px rgba(0, 0, 0, 0.42);
+  --shadow-sheet-lite: 0 -8px 20px -4px rgba(0, 0, 0, 0.48);
+  --shadow-popover-lite: 4px 7px 16px -4px rgba(0, 0, 0, 0.44);
+}
+
 *,
 *::before,
 *::after {
