@@ -2,7 +2,7 @@
 import { html } from '../html.js';
 
 /**
- * @typedef {'home' | 'notes' | 'lab' | 'settings' | 'sun' | 'moon' | 'wifi' | 'wifi-off' | 'sync' | 'plus' | 'trash' | 'check' | 'download' | 'login' | 'logout' | 'x' | 'search' | 'command' | 'chevron-right' | 'panel-left' | 'menu' | 'copy' | 'edit' | 'eye' | 'eye-off' | 'database' | 'hard-drive' | 'shield' | 'activity' | 'sliders' | 'user' | 'arrow-right' | 'arrow-left' | 'more-horizontal' | 'alert-circle' | 'check-circle' | 'info' | 'react-mark' | 'file-text' | 'folder'} IconName
+ * @typedef {'home' | 'notes' | 'lab' | 'settings' | 'sun' | 'moon' | 'wifi' | 'wifi-off' | 'sync' | 'plus' | 'trash' | 'check' | 'download' | 'login' | 'logout' | 'x' | 'search' | 'command' | 'chevron-right' | 'panel-left' | 'menu' | 'copy' | 'edit' | 'eye' | 'eye-off' | 'database' | 'hard-drive' | 'shield' | 'activity' | 'sliders' | 'palette' | 'layers' | 'user' | 'arrow-right' | 'arrow-left' | 'more-horizontal' | 'alert-circle' | 'check-circle' | 'info' | 'react-mark' | 'file-text' | 'folder'} IconName
  */
 
 /**
@@ -79,6 +79,20 @@ export function Icon({ name, size = 18, className = '' }) {
           <line x1="14" x2="14" y1="2" y2="6" />
           <line x1="8" x2="8" y1="10" y2="14" />
           <line x1="16" x2="16" y1="18" y2="22" />
+        `;
+      case 'palette':
+        return html`
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+        `;
+      case 'layers':
+        return html`
+          <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+          <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+          <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
         `;
       case 'sun':
         return html`

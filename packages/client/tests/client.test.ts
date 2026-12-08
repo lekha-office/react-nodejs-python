@@ -25,7 +25,7 @@ describe('client authFetch & pub/sub controller stores', () => {
     expect(getCsrfToken()).toBeNull();
   });
 
-  it('ThemeCtrl notifies useSyncExternalStore subscribers on mode and glass preset changes', () => {
+  it('ThemeCtrl notifies useSyncExternalStore subscribers on mode and surface theme style changes', () => {
     const ctrl = new ThemeCtrl();
     let notifications = 0;
     const unsub = ctrl.subscribe(() => {
@@ -41,32 +41,32 @@ describe('client authFetch & pub/sub controller stores', () => {
     ctrl.toggle();
     expect(notifications).toBe(1);
 
-    let presetNotifications = 0;
-    const unsubPreset = ctrl.presetStore.subscribe(() => {
-      presetNotifications += 1;
+    let styleNotifications = 0;
+    const unsubStyle = ctrl.styleStore.subscribe(() => {
+      styleNotifications += 1;
     });
-    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-3d');
-    expect(ctrl.presetLabel).toBe('Glassmorphism 3D');
+    expect(ctrl.styleStore.getSnapshot()).toBe('glass-3d');
+    expect(ctrl.activeStyleOption.label).toBe('Glassmorphism 3D');
 
-    ctrl.setPreset('glassmorphism');
-    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism');
-    expect(ctrl.presetLabel).toBe('Glassmorphism');
-    expect(presetNotifications).toBe(1);
+    ctrl.setStyle('glass-flat');
+    expect(ctrl.styleStore.getSnapshot()).toBe('glass-flat');
+    expect(ctrl.activeStyleOption.label).toBe('Glassmorphism');
+    expect(styleNotifications).toBe(1);
 
-    ctrl.togglePreset();
-    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-135-3d');
-    expect(ctrl.presetLabel).toBe('Glassmorphism 135Deg 3D');
-    expect(presetNotifications).toBe(2);
+    ctrl.cycleStyle();
+    expect(ctrl.styleStore.getSnapshot()).toBe('glass-135-3d');
+    expect(ctrl.activeStyleOption.label).toBe('Glassmorphism 135Deg 3D');
+    expect(styleNotifications).toBe(2);
 
-    ctrl.togglePreset();
-    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-135');
-    expect(ctrl.presetLabel).toBe('Glassmorphism 135Deg');
-    expect(presetNotifications).toBe(3);
+    ctrl.cycleStyle();
+    expect(ctrl.styleStore.getSnapshot()).toBe('glass-135-flat');
+    expect(ctrl.activeStyleOption.label).toBe('Glassmorphism 135Deg');
+    expect(styleNotifications).toBe(3);
 
-    ctrl.togglePreset();
-    expect(ctrl.presetStore.getSnapshot()).toBe('glassmorphism-3d');
-    expect(presetNotifications).toBe(4);
-    unsubPreset();
+    ctrl.cycleStyle();
+    expect(ctrl.styleStore.getSnapshot()).toBe('glass-3d');
+    expect(styleNotifications).toBe(4);
+    unsubStyle();
   });
 
   it('ConfigCtrl initializes with React PWA Boilerplate defaults', () => {

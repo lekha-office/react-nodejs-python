@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { html } from '../lib/html.js';
 import { useStore } from '../lib/store.js';
 import { router } from '../lib/router.js';
-import { GLASS_THEME_PRESETS, themeCtrl } from '../lib/controllers/ThemeCtrl.js';
+import { THEME_STYLE_OPTIONS, themeCtrl } from '../lib/controllers/ThemeCtrl.js';
 import { authCtrl } from '../lib/controllers/AuthCtrl.js';
 import { configCtrl } from '../lib/controllers/ConfigCtrl.js';
 import { notesCtrl } from '../lib/controllers/NotesCtrl.js';
@@ -24,13 +24,25 @@ import { BottomSheet } from '../lib/components/ui/BottomSheet.js';
 import { DataTable } from '../lib/components/ui/DataTable.js';
 import { TouchRow } from '../lib/components/ui/TouchRow.js';
 
+/** @type {Record<import('../lib/controllers/ThemeCtrl.js').ThemeStyle, string>} */
+const SWATCH_CLASS = {
+  'glass-3d': 'theme-swatch-3d',
+  'glass-flat': 'theme-swatch-flat',
+  'glass-135-3d': 'theme-swatch-135-3d',
+  'glass-135-flat': 'theme-swatch-135-flat',
+};
+
 export function SettingsPage() {
   const theme = useStore(themeCtrl);
-  const glassPreset = useStore(themeCtrl.presetStore);
+  const activeStyle = useStore(themeCtrl.styleStore);
   const auth = useStore(authCtrl);
   const cfg = useStore(configCtrl);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [themeDialogOpen, setThemeDialogOpen] = useState(false);
   const [cleared, setCleared] = useState(false);
+
+  const activeStyleOption =
+    THEME_STYLE_OPTIONS.find((opt) => opt.id === activeStyle) || THEME_STYLE_OPTIONS[0];
 
   async function exportNotes() {
     const notes = await clientDb.notes.toArray();
@@ -63,226 +75,179 @@ export function SettingsPage() {
   return html`
     <div className="space-y-5 max-w-3xl mx-auto">
       <div className="pb-4 border-b border-[var(--border-color)]">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
           Settings
         </h1>
         <p className="text-sm text-[var(--text-muted)] mt-1">
-          Appearance preferences, local IndexedDB storage controls, and account session.
+          Customize surface themes, light or dark mode, offline storage, and your active session.
         </p>
       </div>
 
-      <!-- Appearance: Large Tactile Switch + Touch Visual Theme Cards -->
+      <!-- Appearance: Surface Themes + Light / Dark Mode + Theme Settings Dialog -->
       <${Card}>
-        <${CardHeader}>
-          <${CardTitle}>Appearance</${CardTitle}>
-          <${CardDescription}>
-            Synchronizes semantic CSS tokens with Tailwind dark utilities across the app.
-          </${CardDescription}>
+        <${CardHeader} className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 text-[var(--text-primary)]">
+              <${Icon} name="palette" size=${18} className="shrink-0 text-[var(--color-primary)]" />
+              <${CardTitle}>Appearance</${CardTitle}>
+            </div>
+            <${CardDescription}>
+              Active theme:${' '}
+              <span className="font-semibold text-[var(--text-primary)]">
+                ${activeStyleOption.label}
+              </span>
+              ${` (${theme === 'dark' ? 'Dark' : 'Light'}).`}
+            </${CardDescription}>
+          </div>
+          <${Button}
+            variant="outline"
+            size="md"
+            onClick=${() => setThemeDialogOpen(true)}
+            data-testid="open-theme-settings-dialog"
+          >
+            <${Icon} name="sliders" size=${15} />
+            <span>Theme Settings</span>
+          </${Button}>
         </${CardHeader}>
 
-        <div className="border-b border-[var(--border-hairline)]">
-          <${TouchRow}
-            icon=${theme === 'dark' ? 'moon' : 'sun'}
-            iconTone="primary"
-            title="Dark Mode"
-            subtitle=${
-              theme === 'dark'
-                ? `Dark ${themeCtrl.presetLabel}`
-                : `Light ${themeCtrl.presetLabel}`
-            }
-            trailing=${html`
-              <${Switch}
-                checked=${theme === 'dark'}
-                onCheckedChange=${(/** @type {boolean} */ checked) => {
-                  themeCtrl.setTheme(checked ? 'dark' : 'light');
-                  toastCtrl.info(checked ? 'Dark mode enabled' : 'Light mode enabled');
-                }}
-                ariaLabel="Toggle dark mode"
-                data-testid="theme-switch"
-              />
-            `}
-          />
-        </div>
-
         <${CardContent} className="space-y-5">
-          <!-- Selectable Multi-Theme Glass Style -->
+          <!-- Surface Theme Selector (4 Liquid Glass & Glassmorphism 9-Patch Presets) -->
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-[var(--text-primary)]">
-                Glass Theme
-              </span>
+              <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[var(--text-muted)]">
+                <${Icon} name="layers" size=${14} />
+                <span>Surface Theme</span>
+              </div>
               <span className="text-xs text-[var(--text-muted)]">
-                9-patch WebP surface style
+                Static 9-patch WebP
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" role="radiogroup" aria-label="Glass Theme">
-              ${GLASS_THEME_PRESETS.map((option) => {
-                const active = glassPreset === option.id;
-                const is3d = option.is3d;
-                const is135 = option.angle === '135deg';
-                const testIdMap = {
-                  'glassmorphism-3d': 'glass-theme-3d-btn',
-                  glassmorphism: 'glass-theme-flat-btn',
-                  'glassmorphism-135-3d': 'glass-theme-135-3d-btn',
-                  'glassmorphism-135': 'glass-theme-135-btn',
-                };
-                const testId = testIdMap[option.id];
-
-                let cardPreviewClass = '';
-                if (is135) {
-                  if (is3d) {
-                    cardPreviewClass =
-                      theme === 'dark'
-                        ? 'border-white/30 bg-[linear-gradient(135deg,rgba(255,255,255,0.20)_0%,rgba(15,23,42,0.75)_45%,rgba(56,189,248,0.22)_100%)] shadow-[6px_10px_22px_-6px_rgba(0,0,0,0.78),inset_1.5px_1.5px_0_rgba(255,255,255,0.36)]'
-                        : 'border-white bg-[linear-gradient(135deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.72)_48%,rgba(186,230,253,0.78)_100%)] shadow-[6px_10px_22px_-6px_rgba(15,23,42,0.24),inset_1.5px_1.5px_0_rgba(255,255,255,1)]';
-                  } else {
-                    cardPreviewClass =
-                      theme === 'dark'
-                        ? 'border-white/15 bg-[linear-gradient(135deg,rgba(255,255,255,0.09)_0%,rgba(15,23,42,0.80)_52%,rgba(56,189,248,0.10)_100%)] shadow-[3px_4px_9px_-3px_rgba(0,0,0,0.48),inset_1px_1px_0_rgba(255,255,255,0.14)]'
-                        : 'border-white/75 bg-[linear-gradient(135deg,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.76)_55%,rgba(224,242,254,0.84)_100%)] shadow-[3px_4px_9px_-3px_rgba(15,23,42,0.11),inset_1px_1px_0_rgba(255,255,255,0.55)]';
-                  }
-                } else if (is3d) {
-                  cardPreviewClass =
-                    theme === 'dark'
-                      ? 'border-white/30 bg-gradient-to-b from-white/15 via-slate-900/75 to-sky-900/35 shadow-[0_10px_22px_-6px_rgba(0,0,0,0.75),inset_0_1.5px_0_rgba(255,255,255,0.34)]'
-                      : 'border-white bg-gradient-to-b from-white/95 via-white/75 to-sky-100/80 shadow-[0_10px_22px_-6px_rgba(15,23,42,0.22),inset_0_1.5px_0_rgba(255,255,255,1)]';
-                } else {
-                  cardPreviewClass =
-                    theme === 'dark'
-                      ? 'border-white/15 bg-slate-900/78 shadow-[0_3px_8px_-3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                      : 'border-white/70 bg-white/80 shadow-[0_3px_8px_-3px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.5)]';
-                }
-
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Surface theme">
+              ${THEME_STYLE_OPTIONS.map((option) => {
+                const selected = activeStyle === option.id;
+                const swatchClass = SWATCH_CLASS[option.id];
                 return html`
                   <button
                     key=${option.id}
                     type="button"
                     role="radio"
-                    aria-checked=${active}
-                    data-testid=${testId}
+                    aria-checked=${selected}
+                    data-testid=${`theme-style-${option.id}`}
                     onClick=${() => {
-                      themeCtrl.setPreset(option.id);
+                      themeCtrl.setStyle(option.id);
                       toastCtrl.info(`${option.label} theme enabled`);
                     }}
-                    className=${`glass-btn text-left rounded-2xl border-2 p-4 cursor-pointer min-h-[48px] ${
-                      active
-                        ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]'
+                    className=${`flex min-h-[84px] cursor-pointer items-center justify-between gap-3 rounded-2xl p-4 text-left touch-manipulation transition-[transform,box-shadow,border-color] duration-150 active:scale-[0.985] ${
+                      selected
+                        ? 'liquid-glass-control ring-2 ring-[var(--color-primary)]/75 text-[var(--text-primary)]'
+                        : 'liquid-glass-well text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    <!-- Visual lighting & depth schematic (Top-Down vs 135° Diagonal, 3D vs Flat) -->
-                    <div
-                      className=${`rounded-xl border p-3 mb-3 ${
-                        theme === 'dark'
-                          ? 'border-white/15 bg-gradient-to-br from-slate-950 via-sky-950/70 to-indigo-950'
-                          : 'border-white/80 bg-gradient-to-br from-sky-100 via-slate-100 to-indigo-100'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <div className=${`rounded-xl p-2.5 space-y-1.5 border ${cardPreviewClass}`}>
-                        <div
-                          className=${`w-2/3 h-2 rounded-full ${
-                            theme === 'dark' ? 'bg-slate-100' : 'bg-slate-800'
-                          }`}
-                        ></div>
-                        <div
-                          className=${`w-full h-1.5 rounded-full ${
-                            theme === 'dark' ? 'bg-slate-600' : 'bg-slate-300'
-                          }`}
-                        ></div>
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span
+                        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl overflow-hidden liquid-ambient-swatch p-1.5"
+                        aria-hidden="true"
+                      >
+                        <span className=${`block h-full w-full rounded-lg ${swatchClass}`}></span>
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                          ${option.label}
+                        </p>
+                        <p className="text-xs text-[var(--text-muted)] leading-snug mt-0.5">
+                          ${option.description}
+                        </p>
                       </div>
                     </div>
-
-                    <div className="flex items-center justify-between gap-2 min-h-[24px]">
-                      <span className="text-sm font-semibold text-[var(--text-primary)]">
-                        ${option.label}
-                      </span>
-                      ${active &&
-                      html`<span className="text-xs font-semibold text-[var(--color-primary)]">Active</span>`}
-                    </div>
-                    <p className="text-xs text-[var(--text-muted)] mt-1 leading-snug">
-                      ${option.description}
-                    </p>
+                    ${selected &&
+                    html`<${Icon} name="check-circle" size=${20} className="shrink-0 text-[var(--color-primary)]" />`}
                   </button>
                 `;
               })}
             </div>
           </div>
 
-          <!-- Light / Dark Color Mode -->
-          <div className="space-y-2.5 pt-2 border-t border-[var(--border-hairline)]">
-            <span className="block text-sm font-semibold text-[var(--text-primary)]">
-              Color Mode
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <button
-              type="button"
-              onClick=${() => {
-                themeCtrl.setTheme('light');
-                toastCtrl.info('Light mode enabled');
-              }}
-              data-testid="theme-light-btn"
-              className=${`glass-btn text-left rounded-2xl border-2 p-4 cursor-pointer ${
-                theme === 'light'
-                  ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]'
-              }`}
-            >
-              <!-- Mini Daylight Liquid Glass Schematic -->
-              <div className="rounded-xl border border-white/80 bg-gradient-to-br from-sky-100 via-slate-100 to-indigo-100 p-3 mb-3 space-y-2 shadow-inner" aria-hidden="true">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-2 rounded-full bg-slate-900"></div>
-                  <div className="w-12 h-2 rounded-full bg-slate-400/60"></div>
-                </div>
-                <div className="rounded-xl border border-white/90 bg-white/85 p-2 space-y-1.5 shadow-sm">
-                  <div className="w-2/3 h-2 rounded-full bg-slate-800"></div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-300"></div>
-                </div>
+          <!-- Color Mode Selector -->
+          <div className="space-y-3 pt-4 border-t border-[var(--border-hairline)]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold tracking-wide text-[var(--text-muted)]">
+                Color Mode
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs font-medium text-[var(--text-muted)]">Dark Mode</span>
+                <${Switch}
+                  checked=${theme === 'dark'}
+                  onCheckedChange=${(/** @type {boolean} */ checked) => {
+                    themeCtrl.setTheme(checked ? 'dark' : 'light');
+                    toastCtrl.info(checked ? 'Dark mode enabled' : 'Light mode enabled');
+                  }}
+                  ariaLabel="Toggle dark mode"
+                  data-testid="theme-switch"
+                />
               </div>
-              <div className="flex items-center justify-between min-h-[24px]">
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                  <${Icon} name="sun" size=${16} />
-                  <span>Light Glass</span>
-                </span>
-                ${theme === 'light' &&
-                html`<span className="text-xs font-semibold text-[var(--color-primary)]">Active</span>`}
-              </div>
-            </button>
+            </div>
 
-            <button
-              type="button"
-              onClick=${() => {
-                themeCtrl.setTheme('dark');
-                toastCtrl.info('Dark mode enabled');
-              }}
-              data-testid="theme-dark-btn"
-              className=${`glass-btn text-left rounded-2xl border-2 p-4 cursor-pointer ${
-                theme === 'dark'
-                  ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]'
-              }`}
-            >
-              <!-- Mini Obsidian Liquid Glass Schematic -->
-              <div className="rounded-xl border border-white/15 bg-gradient-to-br from-slate-950 via-sky-950/70 to-indigo-950 p-3 mb-3 space-y-2 shadow-inner" aria-hidden="true">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-2 rounded-full bg-slate-100"></div>
-                  <div className="w-12 h-2 rounded-full bg-slate-600"></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick=${() => {
+                  themeCtrl.setTheme('light');
+                  toastCtrl.info('Light mode enabled');
+                }}
+                data-testid="theme-light-btn"
+                className=${`flex min-h-[76px] cursor-pointer items-center justify-between rounded-2xl p-4 text-left touch-manipulation transition-[transform,box-shadow] duration-150 active:scale-[0.985] ${
+                  theme === 'light'
+                    ? 'liquid-glass-control ring-2 ring-[var(--color-primary)]/75 text-[var(--text-primary)]'
+                    : 'liquid-glass-well text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <div className="flex items-center gap-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl liquid-glass-control text-[var(--text-primary)]">
+                    <${Icon} name="sun" size=${19} />
+                  </span>
+                  <div>
+                    <p className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                      Light Mode
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Refractive cool-pearl atmosphere
+                    </p>
+                  </div>
                 </div>
-                <div className="rounded-xl border border-white/15 bg-slate-900/85 p-2 space-y-1.5 shadow-sm">
-                  <div className="w-2/3 h-2 rounded-full bg-slate-200"></div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-700"></div>
+                ${theme === 'light' &&
+                html`<${Icon} name="check-circle" size=${20} className="shrink-0 text-[var(--color-primary)]" />`}
+              </button>
+
+              <button
+                type="button"
+                onClick=${() => {
+                  themeCtrl.setTheme('dark');
+                  toastCtrl.info('Dark mode enabled');
+                }}
+                data-testid="theme-dark-btn"
+                className=${`flex min-h-[76px] cursor-pointer items-center justify-between rounded-2xl p-4 text-left touch-manipulation transition-[transform,box-shadow] duration-150 active:scale-[0.985] ${
+                  theme === 'dark'
+                    ? 'liquid-glass-control ring-2 ring-[var(--color-primary)]/75 text-[var(--text-primary)]'
+                    : 'liquid-glass-well text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <div className="flex items-center gap-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl liquid-glass-control text-[var(--text-primary)]">
+                    <${Icon} name="moon" size=${19} />
+                  </span>
+                  <div>
+                    <p className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                      Dark Mode
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Deep slate frosted glass depth
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-center justify-between min-h-[24px]">
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                  <${Icon} name="moon" size=${16} />
-                  <span>Dark Glass</span>
-                </span>
                 ${theme === 'dark' &&
-                html`<span className="text-xs font-semibold text-[var(--color-primary)]">Active</span>`}
-              </div>
-            </button>
+                html`<${Icon} name="check-circle" size=${20} className="shrink-0 text-[var(--color-primary)]" />`}
+              </button>
             </div>
           </div>
         </${CardContent}>
@@ -392,6 +357,103 @@ export function SettingsPage() {
         <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
           Your server-side account notes remain intact if you have already signed in and synced them. Unsynced offline edits on this browser will be erased.
         </p>
+      </${BottomSheet}>
+
+      <!-- Theme Settings Dialog (Selectable Multi-Theme + Color Mode) -->
+      <${BottomSheet}
+        open=${themeDialogOpen}
+        onClose=${() => setThemeDialogOpen(false)}
+        title="Theme Settings"
+        description="Choose a glass surface style and color mode. Changes apply immediately and persist on this device."
+        data-testid="theme-settings-dialog"
+        footer=${html`
+          <${Button}
+            variant="primary"
+            size="lg"
+            className="w-full"
+            onClick=${() => setThemeDialogOpen(false)}
+          >
+            Done
+          </${Button}>
+        `}
+      >
+        <div className="space-y-4">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold tracking-wide text-[var(--text-muted)]">
+                Surface Theme
+              </span>
+              <span className="text-xs font-medium text-[var(--text-primary)]">
+                ${activeStyleOption.label}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-3" role="radiogroup" aria-label="Dialog surface theme">
+              ${THEME_STYLE_OPTIONS.map((option) => {
+                const selected = activeStyle === option.id;
+                const swatchClass = SWATCH_CLASS[option.id];
+                return html`
+                  <button
+                    key=${option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked=${selected}
+                    data-testid=${`dialog-theme-style-${option.id}`}
+                    onClick=${() => {
+                      themeCtrl.setStyle(option.id);
+                      toastCtrl.info(`${option.label} theme enabled`);
+                    }}
+                    className=${`flex min-h-[92px] w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl p-3.5 text-left touch-manipulation transition-[transform,box-shadow] duration-150 active:scale-[0.985] ${
+                      selected
+                        ? 'liquid-glass-control ring-2 ring-[var(--color-primary)]/75 text-[var(--text-primary)]'
+                        : 'liquid-glass-well text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div
+                        className="flex h-14 w-16 shrink-0 items-center justify-center rounded-xl overflow-hidden liquid-ambient-swatch p-2"
+                        aria-hidden="true"
+                      >
+                        <div className=${`flex h-full w-full flex-col justify-center gap-1 rounded-lg px-2 ${swatchClass}`}>
+                          <span className="h-1.5 w-6 rounded-full bg-[var(--color-primary)]"></span>
+                          <span className="h-1 w-8 rounded-full bg-[var(--text-primary)]/30"></span>
+                        </div>
+                      </div>
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                          ${option.label}
+                        </p>
+                        <p className="text-xs text-[var(--text-muted)] leading-snug">
+                          ${option.description}
+                        </p>
+                      </div>
+                    </div>
+                    ${selected &&
+                    html`<${Icon} name="check-circle" size=${20} className="shrink-0 text-[var(--color-primary)]" />`}
+                  </button>
+                `;
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-[var(--border-hairline)] pt-4">
+            <div className="flex min-h-[56px] items-center justify-between rounded-2xl liquid-glass-well px-4">
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium text-[var(--text-primary)]">Dark Mode</p>
+                <p className="text-xs text-[var(--text-muted)]">
+                  ${theme === 'dark' ? 'Deep slate canvas active' : 'Cool pearl canvas active'}
+                </p>
+              </div>
+              <${Switch}
+                checked=${theme === 'dark'}
+                ariaLabel="Toggle dark mode in theme settings"
+                onCheckedChange=${(/** @type {boolean} */ checked) => {
+                  themeCtrl.setTheme(checked ? 'dark' : 'light');
+                  toastCtrl.info(checked ? 'Dark mode enabled' : 'Light mode enabled');
+                }}
+              />
+            </div>
+          </div>
+        </div>
       </${BottomSheet}>
     </div>
   `;

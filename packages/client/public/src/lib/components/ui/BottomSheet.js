@@ -61,7 +61,7 @@ export function BottomSheet({
 
   return html`
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay-scrim)] animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[var(--overlay-scrim)] animate-fade-in"
       onClick=${(/** @type {MouseEvent} */ e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -71,12 +71,12 @@ export function BottomSheet({
       data-testid=${dataTestId}
     >
       <div
-        className="w-full max-w-xl max-h-[88dvh] flex flex-col rounded-t-[28px] glass-sheet pb-safe animate-sheet-up"
+        className="w-full max-w-md max-h-[85dvh] flex flex-col rounded-t-[28px] sm:rounded-3xl glass-sheet pb-safe animate-sheet-up"
         onTouchStart=${handleTouchStart}
         onTouchEnd=${handleTouchEnd}
       >
-        <!-- Drag handle affordance -->
-        <div className="pt-3 pb-1 flex justify-center shrink-0" aria-hidden="true">
+        <!-- Drag handle affordance (mobile) -->
+        <div className="pt-3 pb-1 flex justify-center shrink-0 sm:hidden" aria-hidden="true">
           <div className="w-11 h-1.5 rounded-full bg-[var(--border-strong)]"></div>
         </div>
 
